@@ -9,6 +9,23 @@ import { TresorerieChart } from "@/components/dashboard/TresorerieChart";
 import { RHStats } from "@/components/dashboard/RHStats";
 import { RecentActivity } from "@/components/dashboard/RecentActivity";
 import { FilialeSummary } from "@/components/dashboard/FilialeSummary";
+import { RecouvrementCard } from "@/components/dashboard/RecouvrementCard";
+import { FacturesImpayees } from "@/components/dashboard/FacturesImpayees";
+import { TopClients } from "@/components/dashboard/TopClients";
+import { EvolutionEntreprise } from "@/components/dashboard/EvolutionEntreprise";
+import { RevenusMensuels } from "@/components/dashboard/RevenusMensuels";
+import { ObjectifsMensuels } from "@/components/dashboard/ObjectifsMensuels";
+import { TableauDonnees } from "@/components/dashboard/TableauDonnees";
+import { ClienteleJour } from "@/components/dashboard/ClienteleJour";
+import { CaParEntite } from "@/components/dashboard/CaParEntite";
+import { DepensesParEntite } from "@/components/dashboard/DepensesParEntite";
+import { factures, formatMontant } from "@/lib/mock/finance";
+import {
+  entreesDuJour,
+  visiteursTotaux,
+  clientsTotaux,
+  filialesJour,
+} from "@/lib/mock/dashboard";
 import {
   DollarSign,
   Wallet,
@@ -17,6 +34,9 @@ import {
   AlertTriangle,
   Ticket,
   TrendingUp,
+  ArrowDownCircle,
+  UserCheck,
+  Receipt,
 } from "lucide-react";
 
 const initialAlerts: Alert[] = [
@@ -49,6 +69,18 @@ const initialAlerts: Alert[] = [
     time: "",
   },
 ];
+
+// Derived KPIs
+const caMois = 2_475_000_000;
+const facImpayeesMois = factures
+  .filter(
+    (f) =>
+      f.soldeRestant > 0 &&
+      f.statut !== "brouillon" &&
+      f.statut !== "annulee" &&
+      f.date.startsWith("2026-09")
+  )
+  .reduce((s, f) => s + f.soldeRestant, 0);
 
 export default function DashboardPage() {
   const [alerts, setAlerts] = useState<Alert[]>(initialAlerts);
@@ -127,6 +159,55 @@ export default function DashboardPage() {
           />
         </div>
 
+        {/* KPIs financiers du jour / mois */}
+        <div>
+          <h2 className="text-sm font-semibold text-[color:var(--color-foreground)] mb-2">
+            Indicateurs financiers
+          </h2>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <KpiCard
+              title="Entrées du jour"
+              value={formatMontant(entreesDuJour)}
+              subtitle="Toutes entités"
+              icon={ArrowDownCircle}
+              color="green"
+            />
+            <KpiCard
+              title="Chiffre d'affaires du mois"
+              value={formatMontant(caMois)}
+              subtitle="Septembre 2026"
+              trend={8.4}
+              trendLabel="vs Août 2026"
+              icon={TrendingUp}
+              color="gold"
+              highlight
+            />
+            <KpiCard
+              title="Factures impayées du mois"
+              value={formatMontant(facImpayeesMois)}
+              subtitle="Septembre 2026"
+              icon={Receipt}
+              color="red"
+            />
+            <KpiCard
+              title="Visiteurs & clients aujourd'hui"
+              value={`${visiteursTotaux} / ${clientsTotaux}`}
+              subtitle={`${visiteursTotaux} visiteurs · ${clientsTotaux} clients`}
+              icon={UserCheck}
+              color="blue"
+            />
+          </div>
+        </div>
+
+        {/* Recouvrement */}
+        <RecouvrementCard />
+
+        {/* Factures impayées + Top clients */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <FacturesImpayees />
+          <TopClients />
+        </div>
+
         {/* Graphiques principaux */}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
           <div className="xl:col-span-2">
@@ -143,6 +224,42 @@ export default function DashboardPage() {
           <RecentActivity />
           <FilialeSummary />
         </div>
+
+        {/* Évolution de l'entreprise */}
+        <div>
+          <h2 className="text-sm font-semibold text-[color:var(--color-foreground)] mb-2">
+            Évolution de l'entreprise
+          </h2>
+          <EvolutionEntreprise />
+        </div>
+
+        {/* Statistiques — Revenus + Objectifs */}
+        <div>
+          <h2 className="text-sm font-semibold text-[color:var(--color-foreground)] mb-2">
+            Statistiques
+          </h2>
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+            <RevenusMensuels />
+            <ObjectifsMensuels />
+          </div>
+        </div>
+
+        {/* Tableau de données */}
+        <TableauDonnees />
+
+        {/* Clientèle du jour par entité */}
+        <div>
+          <h2 className="text-sm font-semibold text-[color:var(--color-foreground)] mb-2">
+            Opérationnel du jour
+          </h2>
+          <ClienteleJour />
+        </div>
+
+        {/* CA par entité */}
+        <CaParEntite />
+
+        {/* Dépenses du mois par entité */}
+        <DepensesParEntite />
 
         {/* Tâches rapides */}
         <div className="bg-white rounded-xl border border-[color:var(--color-border)] p-4">
@@ -180,6 +297,7 @@ export default function DashboardPage() {
             })}
           </div>
         </div>
+
       </div>
     </ERPLayout>
   );
