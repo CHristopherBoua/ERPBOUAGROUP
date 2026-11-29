@@ -1,190 +1,113 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { Shield, Users, UserCheck, KeyRound, LogIn, AlertTriangle, UserX, ArrowRight } from "lucide-react";
 import { ERPLayout } from "@/components/layout/ERPLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { KpiCard } from "@/components/ui/KpiCard";
-import { Badge } from "@/components/ui/Badge";
-import { Avatar } from "@/components/ui/Avatar";
-import { Shield, Users, Lock, Eye, Plus, Edit, AlertTriangle, CheckCircle, Clock } from "lucide-react";
+import { ExportMenu } from "@/components/ui/ExportMenu";
+import { fmtDateTime } from "@/components/ui/ResourcePage";
+import { useApi } from "@/lib/useApi";
 import { cn } from "@/lib/cn";
 
-type Role = {
-  id: string;
-  nom: string;
-  description: string;
-  nbUtilisateurs: number;
-  modules: string[];
-  niveau: "admin" | "manager" | "user" | "readonly";
+type Res = {
+  roles: { cle: string; label: string; modules: string[]; nbUtilisateurs: number }[];
+  stats: { comptes: number; sousUtilisateurs: number; comptesInactifs: number; sessionsActives: number; connexions24h: number; echecs24h: number };
+  connexions: { id: number; action: string; description: string; utilisateur: string | null; ip: string | null; userAgent: string | null; createdAt: string }[];
 };
 
-type Utilisateur = {
-  id: string;
-  prenom: string;
-  nom: string;
-  email: string;
-  role: string;
-  filiale: string;
-  statut: "actif" | "inactif" | "suspendu";
-  dernierAcces: string;
-  mfa: boolean;
+const actionCls: Record<string, string> = {
+  connexion: "bg-emerald-100 text-emerald-700",
+  connexion_echec: "bg-red-100 text-red-700",
+  deconnexion: "bg-gray-100 text-gray-600",
 };
+const actionLabel: Record<string, string> = { connexion: "Connexion", connexion_echec: "Échec", deconnexion: "Déconnexion" };
 
-const roles: Role[] = [
-  { id: "R1", nom: "Super Administrateur", description: "Accès total à toutes les fonctionnalités", nbUtilisateurs: 2, modules: ["Tous les modules"], niveau: "admin" },
-  { id: "R2", nom: "Directeur Général", description: "Lecture/écriture — tous modules, toutes filiales", nbUtilisateurs: 1, modules: ["Dashboard", "RH", "Finance", "Commercial", "Admin"], niveau: "admin" },
-  { id: "R3", nom: "DG Filiale", description: "Accès complet à sa filiale uniquement", nbUtilisateurs: 5, modules: ["Dashboard", "RH", "Finance", "Commercial"], niveau: "manager" },
-  { id: "R4", nom: "Responsable RH", description: "Gestion complète des ressources humaines", nbUtilisateurs: 3, modules: ["RH", "Dashboard"], niveau: "manager" },
-  { id: "R5", nom: "Responsable Finance", description: "Accès complet Finance & Comptabilité", nbUtilisateurs: 4, modules: ["Finance", "Dashboard"], niveau: "manager" },
-  { id: "R6", nom: "Commercial", description: "CRM, Pipeline, Devis & Commandes", nbUtilisateurs: 8, modules: ["Commercial", "Dashboard"], niveau: "user" },
-  { id: "R7", nom: "Employé", description: "Accès lecture — fiche personnelle, congés", nbUtilisateurs: 947, modules: ["Mon espace"], niveau: "readonly" },
-];
-
-const utilisateurs: Utilisateur[] = [
-  { id: "U1", prenom: "Directeur", nom: "KONÉ", email: "dg@bouagroup.com", role: "Directeur Général", filiale: "BOUA Group", statut: "actif", dernierAcces: "2026-09-17T09:14:00", mfa: true },
-  { id: "U2", prenom: "Admin", nom: "SYSTÈME", email: "admin@bouagroup.com", role: "Super Administrateur", filiale: "BOUA Group", statut: "actif", dernierAcces: "2026-09-17T08:00:00", mfa: true },
-  { id: "U3", prenom: "Adjoua", nom: "KOFFI", email: "a.koffi@bouagroup.com", role: "Commercial", filiale: "Distribution", statut: "actif", dernierAcces: "2026-09-17T08:55:00", mfa: false },
-  { id: "U4", prenom: "Boubacar", nom: "SIDIBÉ", email: "b.sidibe@bouagroup.com", role: "Commercial", filiale: "Stratégie & Influence", statut: "actif", dernierAcces: "2026-09-16T17:30:00", mfa: true },
-  { id: "U5", prenom: "Fatou", nom: "BAMBA", email: "f.bamba@bouagroup.com", role: "Responsable RH", filiale: "BOUA Group", statut: "actif", dernierAcces: "2026-09-17T09:01:00", mfa: true },
-  { id: "U6", prenom: "Ancien", nom: "EMPLOYÉ", email: "ancien@bouagroup.com", role: "Employé", filiale: "Distribution", statut: "inactif", dernierAcces: "2026-06-10T10:00:00", mfa: false },
-];
-
-const statutColors = {
-  actif: "bg-emerald-100 text-emerald-700",
-  inactif: "bg-gray-100 text-gray-500",
-  suspendu: "bg-red-100 text-red-500",
-};
-
-const niveauColors = {
-  admin: "bg-red-100 text-red-700",
-  manager: "bg-violet-100 text-violet-700",
-  user: "bg-blue-100 text-blue-700",
-  readonly: "bg-gray-100 text-gray-500",
-};
-
+/** Synthèse sécurité : rôles et droits réels, comptes, sessions et historique des connexions. */
 export default function SecuritePage() {
-  const [activeTab, setActiveTab] = useState("roles");
+  const { data } = useApi<Res>("securite");
+  const s = data?.stats;
 
-  const actifs = utilisateurs.filter(u => u.statut === "actif").length;
-  const sansMfa = utilisateurs.filter(u => u.statut === "actif" && !u.mfa).length;
-  const inactifs = utilisateurs.filter(u => u.statut === "inactif").length;
+  const cards = [
+    { l: "Comptes principaux", v: s?.comptes, I: Users, c: "text-[color:var(--color-primary)]" },
+    { l: "Sous-utilisateurs", v: s?.sousUtilisateurs, I: UserCheck, c: "text-violet-600" },
+    { l: "Comptes désactivés", v: s?.comptesInactifs, I: UserX, c: "text-gray-500" },
+    { l: "Sessions actives (24 h)", v: s?.sessionsActives, I: KeyRound, c: "text-blue-600" },
+    { l: "Connexions (24 h)", v: s?.connexions24h, I: LogIn, c: "text-emerald-600" },
+    { l: "Échecs de connexion (24 h)", v: s?.echecs24h, I: AlertTriangle, c: s?.echecs24h ? "text-red-600" : "text-gray-400" },
+  ];
 
   return (
-    <ERPLayout title="Admin — Sécurité & Accès">
-      <div className="max-w-[1200px] space-y-5">
+    <ERPLayout title="Admin — Sécurité & accès">
+      <div className="max-w-[1400px] space-y-5">
         <PageHeader
-          title="Sécurité & Gestion des accès"
-          subtitle="Rôles, permissions et utilisateurs"
+          title="Sécurité & accès"
+          subtitle="Rôles, droits par module et activité de connexion"
           icon={Shield}
           actions={
-            <button className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[color:var(--color-primary)] text-white text-sm font-medium hover:bg-[color:var(--color-primary-light)] transition-colors">
-              <Plus size={14} />
-              Nouvel utilisateur
-            </button>
+            <Link href="/admin/utilisateurs" className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[color:var(--color-primary)] text-white text-sm font-medium">
+              Gérer les comptes <ArrowRight size={14} />
+            </Link>
           }
-          tabs={[
-            { label: "Rôles & Permissions", value: "roles" },
-            { label: "Utilisateurs", value: "utilisateurs" },
-          ]}
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
         />
 
-        {/* KPIs */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <KpiCard title="Utilisateurs actifs" value={String(actifs)} icon={Users} color="green" />
-          <KpiCard title="Rôles définis" value={String(roles.length)} icon={Shield} color="blue" />
-          <KpiCard title="Sans MFA activé" value={String(sansMfa)} subtitle="comptes à risque" icon={AlertTriangle} color={sansMfa > 0 ? "red" : "green"} />
-          <KpiCard title="Comptes inactifs" value={String(inactifs)} subtitle="à désactiver" icon={Lock} color="orange" />
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+          {cards.map((c) => (
+            <div key={c.l} className="bg-white rounded-xl border border-[color:var(--color-border)] p-4">
+              <c.I size={18} className={c.c} />
+              <p className="text-2xl font-bold mt-1">{c.v ?? "—"}</p>
+              <p className="text-xs text-[color:var(--color-muted)]">{c.l}</p>
+            </div>
+          ))}
         </div>
 
-        {activeTab === "roles" ? (
-          <div className="space-y-3">
-            {roles.map((r) => (
-              <div key={r.id} className="bg-white rounded-xl border border-[color:var(--color-border)] p-4">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-start gap-3">
-                    <div className="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center shrink-0">
-                      <Shield size={16} className="text-[color:var(--color-muted)]" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2 mb-0.5">
-                        <p className="font-semibold text-sm text-[color:var(--color-foreground)]">{r.nom}</p>
-                        <Badge className={cn("text-xs", niveauColors[r.niveau])}>{r.niveau}</Badge>
-                      </div>
-                      <p className="text-xs text-[color:var(--color-muted)] mb-2">{r.description}</p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {r.modules.map((m) => (
-                          <span key={m} className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">{m}</span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3 shrink-0 ml-4">
-                    <div className="text-right">
-                      <p className="text-lg font-bold text-[color:var(--color-foreground)]">{r.nbUtilisateurs}</p>
-                      <p className="text-xs text-[color:var(--color-muted)]">utilisateur{r.nbUtilisateurs > 1 ? "s" : ""}</p>
-                    </div>
-                    <button className="w-8 h-8 rounded-lg hover:bg-gray-100 flex items-center justify-center text-[color:var(--color-muted)] transition-colors">
-                      <Edit size={14} />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="bg-white rounded-xl border border-[color:var(--color-border)] overflow-hidden">
-            <div className="flex items-center gap-3 px-4 py-2.5 bg-gray-50 border-b border-[color:var(--color-border)] text-xs font-semibold text-[color:var(--color-muted)] uppercase tracking-wider">
-              <div className="w-8 shrink-0" />
-              <div className="flex-1">Utilisateur</div>
-              <div className="hidden md:block w-36">Rôle</div>
-              <div className="hidden lg:block w-32">Filiale</div>
-              <div className="hidden lg:block w-36 text-center">Dernier accès</div>
-              <div className="hidden xl:block w-16 text-center">MFA</div>
-              <div className="w-20 text-center">Statut</div>
-              <div className="w-16 shrink-0" />
+        <div className="grid xl:grid-cols-2 gap-4">
+          <section className="bg-white rounded-xl border border-[color:var(--color-border)] overflow-hidden">
+            <div className="px-4 py-3 border-b border-[color:var(--color-border)] flex items-center justify-between">
+              <h3 className="font-semibold text-sm">Rôles et modules accessibles</h3>
+              <ExportMenu compact rows={(data?.roles ?? []).map((r) => ({ role: r.label, modules: r.modules.join(", "), utilisateurs: r.nbUtilisateurs }))} name="roles" title="Rôles et droits" />
             </div>
-            {utilisateurs.map((u) => {
-              const date = new Date(u.dernierAcces);
-              const jours = Math.round((new Date("2026-09-17").getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
-              return (
-                <div key={u.id} className="flex items-center gap-3 px-4 py-3 border-b border-[color:var(--color-border)] last:border-0 hover:bg-gray-50 transition-colors">
-                  <Avatar prenom={u.prenom} nom={u.nom} size="sm" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-[color:var(--color-foreground)]">{u.prenom} {u.nom}</p>
-                    <p className="text-xs text-[color:var(--color-muted)]">{u.email}</p>
+            <ul className="divide-y divide-[color:var(--color-border)]">
+              {data?.roles.map((r) => (
+                <li key={r.cle} className="px-4 py-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-medium text-sm">{r.label}</p>
+                    <span className="text-xs text-[color:var(--color-muted)]">{r.nbUtilisateurs} utilisateur(s)</span>
                   </div>
-                  <div className="hidden md:block w-36 text-xs text-[color:var(--color-foreground)] truncate">{u.role}</div>
-                  <div className="hidden lg:block w-32 text-xs text-[color:var(--color-primary)] truncate">{u.filiale}</div>
-                  <div className="hidden lg:block w-36 text-center text-xs text-[color:var(--color-muted)]">
-                    {jours === 0 ? "Aujourd'hui" : jours === 1 ? "Hier" : `Il y a ${jours}j`}
+                  <div className="flex flex-wrap gap-1 mt-1.5">
+                    {r.modules.map((m) => <span key={m} className="text-[10px] bg-gray-100 rounded px-1.5 py-0.5">{m}</span>)}
                   </div>
-                  <div className="hidden xl:block w-16 text-center">
-                    {u.mfa ? (
-                      <CheckCircle size={14} className="mx-auto text-emerald-500" />
-                    ) : (
-                      <AlertTriangle size={14} className="mx-auto text-amber-500" />
-                    )}
-                  </div>
-                  <div className="w-20 text-center">
-                    <Badge className={cn("text-xs", statutColors[u.statut])}>
-                      {u.statut === "actif" ? "Actif" : u.statut === "inactif" ? "Inactif" : "Suspendu"}
-                    </Badge>
-                  </div>
-                  <div className="flex items-center gap-1 w-16 justify-end shrink-0">
-                    <button className="w-7 h-7 rounded-lg hover:bg-gray-100 flex items-center justify-center text-[color:var(--color-muted)]">
-                      <Eye size={13} />
-                    </button>
-                    <button className="w-7 h-7 rounded-lg hover:bg-gray-100 flex items-center justify-center text-[color:var(--color-muted)]">
-                      <Edit size={13} />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="bg-white rounded-xl border border-[color:var(--color-border)] overflow-hidden">
+            <div className="px-4 py-3 border-b border-[color:var(--color-border)] flex items-center justify-between">
+              <h3 className="font-semibold text-sm">Dernières connexions</h3>
+              <ExportMenu compact rows={data?.connexions ?? []} name="connexions" title="Historique des connexions" />
+            </div>
+            <table className="w-full text-xs">
+              <tbody>
+                {data?.connexions.map((c) => (
+                  <tr key={c.id} className="border-b border-[color:var(--color-border)] last:border-0">
+                    <td className="px-4 py-2 whitespace-nowrap text-[color:var(--color-muted)]">{fmtDateTime(c.createdAt)}</td>
+                    <td className="px-4 py-2"><span className={cn("px-2 py-0.5 rounded-full", actionCls[c.action] ?? "bg-gray-100")}>{actionLabel[c.action] ?? c.action}</span></td>
+                    <td className="px-4 py-2">{c.utilisateur ?? c.description}</td>
+                    <td className="px-4 py-2 font-mono text-[color:var(--color-muted)]">{c.ip}</td>
+                  </tr>
+                ))}
+                {data?.connexions.length === 0 && <tr><td className="px-4 py-8 text-center text-[color:var(--color-muted)]">Aucune connexion enregistrée</td></tr>}
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-800 space-y-1">
+          <p className="font-semibold">Mesures de sécurité actives</p>
+          <p>Mots de passe chiffrés (bcrypt), 10 caractères minimum avec majuscules et chiffres · blocage après 5 tentatives par minute ·
+            jetons de session expirant après 7 jours et révocables · contrôle d&apos;accès par module sur chaque requête ·
+            comptes délégués limités aux droits du compte parent · journal d&apos;audit de toutes les créations, modifications et suppressions.</p>
+        </div>
       </div>
     </ERPLayout>
   );

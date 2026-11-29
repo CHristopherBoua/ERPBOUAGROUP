@@ -2,16 +2,20 @@
 
 namespace App\Services;
 
+use Carbon\Carbon;
 use App\Models\Alerte;
 use App\Models\Budget;
 use App\Models\Conge;
 use App\Models\Contrat;
+use App\Models\Declaration;
 use App\Models\Equipement;
 use App\Models\Facture;
 use App\Models\Fichier;
 use App\Models\Litige;
+use App\Models\Livraison;
 use App\Models\Maintenance;
 use App\Models\NoeudReseau;
+use App\Models\NoteFrais;
 use App\Models\Produit;
 use App\Models\RequestLog;
 use App\Models\Ticket;
@@ -60,6 +64,26 @@ class AlertScanner
         $n = Conge::where('statut', 'en_attente')->whereDate('date_demande', '<=', now()->subDays(3))->count();
         if ($n > 0) {
             $this->raise('conges-attente', 'rh', 'attention', "{$n} demande(s) de congé en attente", 'Sans réponse depuis plus de 3 jours', '/rh/conges');
+        }
+
+        // RH / Finance : déclarations sociales et fiscales (échéance proche ou dépassée)
+        Declaration::whereIn('statut', ['a_soumettre', 'en_retard'])->whereDate('echeance', '<=', now()->addDays(7))->get()
+            ->each(function ($d) {
+                $retard = Carbon::parse($d->echeance)->isPast();
+                $this->raise("declaration-{$d->id}", 'rh', $retard ? 'critique' : 'attention',
+                    ($retard ? 'Déclaration en retard : ' : 'Déclaration à soumettre : ')."{$d->type} {$d->periode}",
+                    number_format($d->montant, 0, ',', ' ')." FCFA — échéance le {$d->echeance}", '/rh/paie/declarations');
+            });
+
+        // Commercial : livraisons dont la date prévue est dépassée
+        Livraison::whereIn('statut', ['en_attente', 'en_cours', 'retard'])->whereDate('date_prevue', '<', now())->get()
+            ->each(fn ($l) => $this->raise("livraison-{$l->id}", 'commercial', 'attention', "Livraison en retard : {$l->numero}",
+                "Prévue le {$l->date_prevue} — {$l->destination}", '/commercial/catalogue/livraisons'));
+
+        // Finance : notes de frais en attente de validation depuis plus de 5 jours
+        $nf = NoteFrais::where('statut', 'en_attente')->whereDate('date', '<=', now()->subDays(5))->count();
+        if ($nf > 0) {
+            $this->raise('notes-frais-attente', 'finance', 'info', "{$nf} note(s) de frais en attente de validation", 'Depuis plus de 5 jours', '/finance/facturation/frais');
         }
 
         // Juridique : contrats arrivant à échéance (préavis) ou expirés

@@ -1,54 +1,85 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Settings, Save, Globe, Bell, Shield, Database, Download, Loader2, CheckCircle2 } from "lucide-react";
 import { ERPLayout } from "@/components/layout/ERPLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Settings, Globe, Bell, Database, Palette, Save, ChevronRight } from "lucide-react";
+import { inputClass } from "@/components/ui/Modal";
+import { useApi } from "@/lib/useApi";
+import { useAuth } from "@/lib/auth";
+import { api, ApiError, downloadFile } from "@/lib/api";
 import { cn } from "@/lib/cn";
 
-type Section = {
-  key: string;
-  label: string;
-  icon: React.ElementType;
-  description: string;
+type Params = {
+  general: { nomEntreprise: string; devise: string; langue: string; fuseauHoraire: string; exerciceFiscal: string; formatDate: string };
+  notifications: Record<string, boolean>;
+  securite: { dureeSessionMinutes: number; motDePasseLongueur: number; tentativesConnexion: number };
 };
 
-const sections: Section[] = [
-  { key: "general", label: "Général", icon: Settings, description: "Nom, devise, langue, fuseau horaire" },
-  { key: "notifications", label: "Notifications", icon: Bell, description: "Alertes email, push, seuils" },
-  { key: "integrations", label: "Intégrations", icon: Globe, description: "API, webhooks, services externes" },
-  { key: "sauvegarde", label: "Sauvegarde & Données", icon: Database, description: "Exports, purges, rétention" },
-  { key: "apparence", label: "Apparence", icon: Palette, description: "Thème, couleurs, logo" },
+const SECTIONS = [
+  { key: "general", label: "Général", icon: Globe },
+  { key: "notifications", label: "Notifications", icon: Bell },
+  { key: "securite", label: "Sécurité", icon: Shield },
+  { key: "donnees", label: "Données & sauvegarde", icon: Database },
+] as const;
+
+const NOTIFS: { key: string; label: string; description: string }[] = [
+  { key: "budget", label: "Alertes de dépassement de budget", description: "Quand un budget est engagé à plus de 90 %" },
+  { key: "candidatures", label: "Nouvelles candidatures reçues", description: "Notification au responsable RH" },
+  { key: "devis", label: "Devis en attente de validation", description: "Rappel pour les devis non signés" },
+  { key: "rapportHebdo", label: "Rapport hebdomadaire automatique", description: "Synthèse de direction chaque lundi" },
+  { key: "declarations", label: "Alertes déclarations sociales", description: "Rappel 7 jours avant l'échéance CNPS / ITS" },
+  { key: "connexionsSuspectes", label: "Connexions suspectes", description: "Alerte en cas de nombreuses tentatives refusées" },
 ];
 
-type Toggle = { label: string; description: string; enabled: boolean };
+const EXPORTS = [
+  ["employes", "Employés"], ["conges", "Congés"], ["pointages", "Pointages"], ["bulletins", "Bulletins de paie"], ["declarations", "Déclarations"],
+  ["transactions", "Écritures comptables"], ["factures", "Factures"], ["paiements", "Reçus de paiement"], ["notes-frais", "Notes de frais"], ["budgets", "Budgets"],
+  ["clients", "Contacts clients & prospects"], ["opportunites", "Opportunités"], ["devis", "Devis"], ["produits", "Produits"], ["livraisons", "Livraisons"],
+  ["contrats", "Contrats"], ["litiges", "Contentieux"], ["courriers", "Courrier"], ["appels", "Appels"], ["tickets", "Tickets support"], ["equipements", "Parc informatique"],
+] as const;
 
 export default function ParametresPage() {
-  const [activeSection, setActiveSection] = useState("general");
-  const [saved, setSaved] = useState(false);
+  const { can, user } = useAuth();
+  const canWrite = can("admin") && !user?.lectureSeule;
+  const { data } = useApi<{ data: Params }>("parametres");
+  const [section, setSection] = useState<(typeof SECTIONS)[number]["key"]>("general");
+  const [p, setP] = useState<Params | null>(null);
+  const [etat, setEtat] = useState<"idle" | "saving" | "saved">("idle");
+  const [err, setErr] = useState<string | null>(null);
 
-  const [general, setGeneral] = useState({
-    nomEntreprise: "BOUA Group",
-    devise: "XOF",
-    langue: "fr",
-    fuseauHoraire: "Africa/Abidjan",
-    exerciceFiscal: "janvier",
-    formatDate: "DD/MM/YYYY",
-  });
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (data) setP(data.data);
+  }, [data]);
 
-  const [notifToggles, setNotifToggles] = useState<Toggle[]>([
-    { label: "Alertes de dépassement de budget", description: "Notification quand un budget est dépassé de plus de 10%", enabled: true },
-    { label: "Nouvelles candidatures reçues", description: "Email au responsable RH pour chaque candidature", enabled: true },
-    { label: "Devis en attente de validation", description: "Rappel J+2 pour les devis non signés", enabled: true },
-    { label: "Rapport hebdomadaire automatique", description: "Synthèse DG chaque lundi 8h00", enabled: false },
-    { label: "Alertes déclarations sociales", description: "Rappel 7 jours avant l'échéance CNPS/ITS", enabled: true },
-    { label: "Connexions suspectes", description: "Alerte si connexion depuis une nouvelle adresse IP", enabled: true },
-  ]);
+  const save = async () => {
+    if (!p) return;
+    setEtat("saving");
+    setErr(null);
+    try {
+      const res = await api<{ data: Params }>("parametres", { method: "PUT", body: p });
+      setP(res.data);
+      setEtat("saved");
+      setTimeout(() => setEtat("idle"), 2000);
+    } catch (e) {
+      setErr(e instanceof ApiError ? e.firstMessage : "Enregistrement impossible");
+      setEtat("idle");
+    }
+  };
 
-  function handleSave() {
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
-  }
+  const champ = (k: keyof Params["general"], label: string, options?: [string, string][]) => (
+    <label className="block text-xs font-medium text-[color:var(--color-muted)]">
+      {label}
+      {options ? (
+        <select disabled={!canWrite} className={cn(inputClass, "mt-1.5")} value={p?.general[k] ?? ""} onChange={(e) => setP((s) => s && { ...s, general: { ...s.general, [k]: e.target.value } })}>
+          {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
+      ) : (
+        <input disabled={!canWrite} className={cn(inputClass, "mt-1.5")} value={p?.general[k] ?? ""} onChange={(e) => setP((s) => s && { ...s, general: { ...s.general, [k]: e.target.value } })} />
+      )}
+    </label>
+  );
 
   return (
     <ERPLayout title="Admin — Paramètres système">
@@ -58,153 +89,95 @@ export default function ParametresPage() {
           subtitle="Configuration générale de la plateforme ERP"
           icon={Settings}
           actions={
-            <button
-              onClick={handleSave}
-              className={cn(
-                "flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all",
-                saved
-                  ? "bg-emerald-500 text-white"
-                  : "bg-[color:var(--color-primary)] text-white hover:bg-[color:var(--color-primary-light)]"
-              )}
-            >
-              <Save size={14} />
-              {saved ? "Enregistré !" : "Enregistrer"}
-            </button>
+            canWrite && section !== "donnees" ? (
+              <button onClick={save} disabled={!p || etat === "saving"} className={cn("flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-white transition-all", etat === "saved" ? "bg-emerald-500" : "bg-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-light)]")}>
+                {etat === "saving" ? <Loader2 size={14} className="animate-spin" /> : etat === "saved" ? <CheckCircle2 size={14} /> : <Save size={14} />}
+                {etat === "saved" ? "Enregistré" : "Enregistrer"}
+              </button>
+            ) : undefined
           }
         />
+        {err && <p className="text-sm text-red-600">{err}</p>}
 
-        <div className="flex gap-5">
-          {/* Sidebar navigation */}
-          <div className="w-56 shrink-0 space-y-1">
-            {sections.map((s) => {
-              const Icon = s.icon;
-              return (
-                <button
-                  key={s.key}
-                  onClick={() => setActiveSection(s.key)}
-                  className={cn(
-                    "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors text-sm",
-                    activeSection === s.key
-                      ? "bg-[color:var(--color-primary)] text-white"
-                      : "text-[color:var(--color-foreground)] hover:bg-gray-100"
-                  )}
-                >
-                  <Icon size={15} className="shrink-0" />
-                  <span className="font-medium">{s.label}</span>
-                </button>
-              );
-            })}
+        <div className="flex flex-col md:flex-row gap-5">
+          <div className="md:w-56 shrink-0 flex md:flex-col gap-1 overflow-x-auto">
+            {SECTIONS.map((s) => (
+              <button key={s.key} onClick={() => setSection(s.key)} className={cn("flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm whitespace-nowrap", section === s.key ? "bg-[color:var(--color-primary)] text-white" : "hover:bg-gray-100")}>
+                <s.icon size={15} /> <span className="font-medium">{s.label}</span>
+              </button>
+            ))}
           </div>
 
-          {/* Content panel */}
-          <div className="flex-1 min-w-0">
-            {activeSection === "general" && (
-              <div className="bg-white rounded-xl border border-[color:var(--color-border)] p-5">
-                <h3 className="font-semibold text-[color:var(--color-foreground)] mb-4">Paramètres généraux</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {[
-                    { key: "nomEntreprise", label: "Nom de l'entreprise", type: "text" },
-                    { key: "devise", label: "Devise principale", type: "select", options: [{ value: "XOF", label: "XOF — Franc CFA (BCEAO)" }, { value: "USD", label: "USD — Dollar américain" }, { value: "EUR", label: "EUR — Euro" }] },
-                    { key: "langue", label: "Langue d'interface", type: "select", options: [{ value: "fr", label: "Français" }, { value: "en", label: "English" }] },
-                    { key: "fuseauHoraire", label: "Fuseau horaire", type: "select", options: [{ value: "Africa/Abidjan", label: "Africa/Abidjan (UTC+0)" }, { value: "Africa/Dakar", label: "Africa/Dakar (UTC+0)" }, { value: "Africa/Lagos", label: "Africa/Lagos (UTC+1)" }] },
-                    { key: "exerciceFiscal", label: "Début exercice fiscal", type: "select", options: [{ value: "janvier", label: "Janvier" }, { value: "avril", label: "Avril" }, { value: "juillet", label: "Juillet" }, { value: "octobre", label: "Octobre" }] },
-                    { key: "formatDate", label: "Format de date", type: "select", options: [{ value: "DD/MM/YYYY", label: "DD/MM/YYYY" }, { value: "MM/DD/YYYY", label: "MM/DD/YYYY" }, { value: "YYYY-MM-DD", label: "YYYY-MM-DD" }] },
-                  ].map((field) => (
-                    <div key={field.key}>
-                      <label className="block text-xs font-medium text-[color:var(--color-muted)] mb-1.5">{field.label}</label>
-                      {field.type === "text" ? (
-                        <input
-                          type="text"
-                          value={general[field.key as keyof typeof general]}
-                          onChange={(e) => setGeneral(prev => ({ ...prev, [field.key]: e.target.value }))}
-                          className="w-full px-3 py-2 rounded-lg border border-[color:var(--color-border)] text-sm text-[color:var(--color-foreground)] outline-none focus:ring-2 focus:ring-[color:var(--color-primary)] transition-shadow bg-white"
-                        />
-                      ) : (
-                        <select
-                          value={general[field.key as keyof typeof general]}
-                          onChange={(e) => setGeneral(prev => ({ ...prev, [field.key]: e.target.value }))}
-                          className="w-full px-3 py-2 rounded-lg border border-[color:var(--color-border)] text-sm text-[color:var(--color-foreground)] outline-none focus:ring-2 focus:ring-[color:var(--color-primary)] transition-shadow bg-white"
-                        >
-                          {field.options?.map(opt => (
-                            <option key={opt.value} value={opt.value}>{opt.label}</option>
-                          ))}
-                        </select>
-                      )}
-                    </div>
-                  ))}
-                </div>
+          <div className="flex-1 min-w-0 bg-white rounded-xl border border-[color:var(--color-border)] p-5">
+            {!p ? (
+              <Loader2 className="animate-spin text-[color:var(--color-muted)]" />
+            ) : section === "general" ? (
+              <div className="grid md:grid-cols-2 gap-4">
+                {champ("nomEntreprise", "Nom de l'entreprise")}
+                {champ("devise", "Devise principale", [["XOF", "XOF — Franc CFA (BCEAO)"], ["USD", "USD — Dollar américain"], ["EUR", "EUR — Euro"]])}
+                {champ("langue", "Langue d'interface", [["fr", "Français"], ["en", "English"]])}
+                {champ("fuseauHoraire", "Fuseau horaire", [["Africa/Abidjan", "Africa/Abidjan (UTC+0)"], ["Africa/Dakar", "Africa/Dakar (UTC+0)"], ["Africa/Lagos", "Africa/Lagos (UTC+1)"]])}
+                {champ("exerciceFiscal", "Début de l'exercice fiscal", [["janvier", "Janvier"], ["avril", "Avril"], ["juillet", "Juillet"], ["octobre", "Octobre"]])}
+                {champ("formatDate", "Format de date", [["DD/MM/YYYY", "JJ/MM/AAAA"], ["MM/DD/YYYY", "MM/JJ/AAAA"], ["YYYY-MM-DD", "AAAA-MM-JJ"]])}
               </div>
-            )}
-
-            {activeSection === "notifications" && (
-              <div className="bg-white rounded-xl border border-[color:var(--color-border)] p-5">
-                <h3 className="font-semibold text-[color:var(--color-foreground)] mb-4">Notifications & Alertes</h3>
-                <div className="space-y-3">
-                  {notifToggles.map((t, i) => (
-                    <div key={i} className="flex items-start justify-between gap-4 py-3 border-b border-[color:var(--color-border)] last:border-0">
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-[color:var(--color-foreground)]">{t.label}</p>
-                        <p className="text-xs text-[color:var(--color-muted)] mt-0.5">{t.description}</p>
-                      </div>
+            ) : section === "notifications" ? (
+              <div className="divide-y divide-[color:var(--color-border)]">
+                {NOTIFS.map((n) => {
+                  const on = !!p.notifications[n.key];
+                  return (
+                    <div key={n.key} className="flex items-start justify-between gap-4 py-3">
+                      <div><p className="text-sm font-medium">{n.label}</p><p className="text-xs text-[color:var(--color-muted)]">{n.description}</p></div>
                       <button
-                        onClick={() => setNotifToggles(prev => prev.map((item, idx) => idx === i ? { ...item, enabled: !item.enabled } : item))}
-                        className={cn(
-                          "relative inline-flex w-11 h-6 shrink-0 rounded-full transition-colors duration-200",
-                          t.enabled ? "bg-[color:var(--color-primary)]" : "bg-gray-200"
-                        )}
+                        disabled={!canWrite}
+                        onClick={() => setP((s) => s && { ...s, notifications: { ...s.notifications, [n.key]: !on } })}
+                        className={cn("relative inline-flex w-11 h-6 shrink-0 rounded-full transition-colors", on ? "bg-[color:var(--color-primary)]" : "bg-gray-200")}
+                        aria-pressed={on}
+                        aria-label={n.label}
                       >
-                        <span className={cn(
-                          "inline-block w-5 h-5 mt-0.5 rounded-full bg-white shadow-sm transform transition-transform duration-200",
-                          t.enabled ? "translate-x-5.5" : "translate-x-0.5"
-                        )} />
+                        <span className={cn("inline-block w-5 h-5 mt-0.5 rounded-full bg-white shadow-sm transition-transform", on ? "translate-x-5.5" : "translate-x-0.5")} />
                       </button>
                     </div>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
-            )}
-
-            {(activeSection === "integrations" || activeSection === "sauvegarde" || activeSection === "apparence") && (
-              <div className="bg-white rounded-xl border border-[color:var(--color-border)] p-5">
-                <h3 className="font-semibold text-[color:var(--color-foreground)] mb-2">
-                  {sections.find(s => s.key === activeSection)?.label}
-                </h3>
-                <p className="text-sm text-[color:var(--color-muted)] mb-6">{sections.find(s => s.key === activeSection)?.description}</p>
-                <div className="space-y-2">
-                  {activeSection === "integrations" && [
-                    "API REST — Générer une clé API",
-                    "Webhooks — Configurer les endpoints sortants",
-                    "Rapports comptables — Synchronisation logiciel tiers",
-                    "SSO — Authentification unique entreprise",
-                  ].map((item) => (
-                    <button key={item} className="w-full flex items-center justify-between px-4 py-3 rounded-xl border border-[color:var(--color-border)] hover:bg-gray-50 transition-colors text-left">
-                      <span className="text-sm text-[color:var(--color-foreground)]">{item}</span>
-                      <ChevronRight size={14} className="text-[color:var(--color-muted)]" />
-                    </button>
-                  ))}
-                  {activeSection === "sauvegarde" && [
-                    "Exporter toutes les données (JSON / CSV)",
-                    "Planifier une sauvegarde automatique",
-                    "Rétention des données — configurer la durée",
-                    "Purger les données archivées",
-                  ].map((item) => (
-                    <button key={item} className="w-full flex items-center justify-between px-4 py-3 rounded-xl border border-[color:var(--color-border)] hover:bg-gray-50 transition-colors text-left">
-                      <span className="text-sm text-[color:var(--color-foreground)]">{item}</span>
-                      <ChevronRight size={14} className="text-[color:var(--color-muted)]" />
-                    </button>
-                  ))}
-                  {activeSection === "apparence" && [
-                    "Thème clair / sombre / automatique",
-                    "Changer le logo de l'application",
-                    "Couleurs primaires personnalisées",
-                    "Police et taille de texte",
-                  ].map((item) => (
-                    <button key={item} className="w-full flex items-center justify-between px-4 py-3 rounded-xl border border-[color:var(--color-border)] hover:bg-gray-50 transition-colors text-left">
-                      <span className="text-sm text-[color:var(--color-foreground)]">{item}</span>
-                      <ChevronRight size={14} className="text-[color:var(--color-muted)]" />
-                    </button>
+            ) : section === "securite" ? (
+              <div className="grid md:grid-cols-3 gap-4">
+                {([
+                  ["dureeSessionMinutes", "Durée d'une session (minutes)"],
+                  ["motDePasseLongueur", "Longueur minimale du mot de passe"],
+                  ["tentativesConnexion", "Tentatives de connexion par minute"],
+                ] as const).map(([k, l]) => (
+                  <label key={k} className="block text-xs font-medium text-[color:var(--color-muted)]">
+                    {l}
+                    <input type="number" disabled={!canWrite} className={cn(inputClass, "mt-1.5")} value={p.securite[k]} onChange={(e) => setP((s) => s && { ...s, securite: { ...s.securite, [k]: Number(e.target.value) } })} />
+                  </label>
+                ))}
+                <p className="md:col-span-3 text-xs text-[color:var(--color-muted)]">
+                  Ces valeurs sont enregistrées et documentent la politique en vigueur. La durée des sessions appliquée par le serveur est
+                  définie par la variable SANCTUM_TOKEN_EXPIRATION de l&apos;hébergement.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div>
+                  <h3 className="font-semibold text-sm">Exporter les données</h3>
+                  <p className="text-xs text-[color:var(--color-muted)]">Téléchargement complet de chaque table, au format Excel ou CSV (sauvegarde, reprise dans un autre logiciel).</p>
+                </div>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  {EXPORTS.map(([res, label]) => (
+                    <div key={res} className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-[color:var(--color-border)]">
+                      <span className="text-sm truncate">{label}</span>
+                      <span className="flex gap-1 shrink-0">
+                        <button onClick={() => downloadFile(`${res}/export`, { format: "xlsx" }, `${res}.xls`).catch((e) => setErr(e instanceof ApiError ? e.message : "Export impossible"))} className="flex items-center gap-1 text-xs text-emerald-700 hover:underline"><Download size={12} />Excel</button>
+                        <button onClick={() => downloadFile(`${res}/export`, { format: "csv" }, `${res}.csv`).catch((e) => setErr(e instanceof ApiError ? e.message : "Export impossible"))} className="text-xs text-blue-700 hover:underline">CSV</button>
+                      </span>
+                    </div>
                   ))}
                 </div>
+                <p className="text-xs text-[color:var(--color-muted)]">
+                  Seuls les modules auxquels votre compte a accès peuvent être exportés. La sauvegarde complète de la base MySQL se fait depuis
+                  l&apos;hébergement (cPanel → Backup / phpMyAdmin, ou sauvegardes automatiques de Laravel Cloud).
+                </p>
               </div>
             )}
           </div>

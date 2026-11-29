@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AlertController;
 use App\Http\Controllers\Api\AnalyticsController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CrudController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\FileController;
+use App\Http\Controllers\Api\FinanceController;
 use App\Http\Controllers\Api\MonitoringController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\SearchController;
@@ -72,6 +74,20 @@ Route::middleware(['auth:sanctum', 'active', 'throttle:api'])->group(function ()
         Route::put('utilisateurs/{user}', [UserController::class, 'update']);
         Route::delete('utilisateurs/{user}', [UserController::class, 'destroy']);
         Route::post('utilisateurs/{user}/revoquer', [UserController::class, 'revokeTokens']);
+    });
+
+    Route::get('parametres', [AdminController::class, 'parametres']);
+    Route::middleware('module:admin')->group(function () {
+        Route::put('parametres', [AdminController::class, 'enregistrerParametres']);
+        Route::get('securite', [AdminController::class, 'securite']);
+    });
+
+    // ─── États financiers (calculés depuis les écritures) ───────────
+    Route::middleware('module:finance')->prefix('finance')->group(function () {
+        Route::get('grand-livre', [FinanceController::class, 'grandLivre']);
+        Route::get('resultat', [FinanceController::class, 'resultat']);
+        Route::get('bilan', [FinanceController::class, 'bilan']);
+        Route::get('tresorerie', [FinanceController::class, 'tresorerie']);
     });
 
     // ─── Workflows métier ────────────────────────────────────────────

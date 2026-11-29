@@ -12,7 +12,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call(ErpDataSeeder::class);
+        $this->call([ErpDataSeeder::class, ErpOperationsSeeder::class]);
         $this->seedUsers();
         $this->seedDossiers();
 

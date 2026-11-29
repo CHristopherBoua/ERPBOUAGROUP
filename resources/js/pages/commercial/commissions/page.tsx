@@ -20,17 +20,7 @@ import {
   ResponsiveContainer, Legend,
 } from "recharts";
 
-const periodeOptions = [
-  { label: "Toutes périodes", value: "" },
-  { label: "Septembre 2026", value: "Septembre 2026" },
-  { label: "Août 2026", value: "Août 2026" },
-];
-
-const chartData = [
-  { commercial: "A. KOFFI", sep_ca: 285, sep_obj: 250, aou_ca: 242, aou_obj: 250 },
-  { commercial: "B. SIDIBÉ", sep_ca: 710, sep_obj: 650, aou_ca: 680, aou_obj: 650 },
-  { commercial: "S. TRAORÉ", sep_ca: 195, sep_obj: 220, aou_ca: 188, aou_obj: 220 },
-];
+const initiale = (nom: string) => nom.split(" ").map((x, i) => (i === 0 ? `${x[0]}.` : x)).join(" ");
 
 function tauxAtteinte(c: Commission): number {
   return c.caObjectif > 0 ? Math.round((c.caRealise / c.caObjectif) * 100) : 0;
@@ -99,7 +89,17 @@ function CommissionCard({ c }: { c: Commission }) {
 }
 
 export default function CommissionsPage() {
-  const [periode, setPeriode] = useState("Septembre 2026");
+  // Périodes et graphique calculés à partir des commissions enregistrées (la plus récente d'abord).
+  const periodes = [...new Set(commissions.map((c) => c.periode))];
+  const periodeOptions = [{ label: "Toutes périodes", value: "" }, ...periodes.map((p) => ({ label: p, value: p }))];
+  const [p1, p2] = periodes;
+  const chartData = [...new Set(commissions.map((c) => c.commercial))].map((nom) => {
+    const de = (p?: string) => commissions.find((c) => c.commercial === nom && c.periode === p);
+    const m = (v?: number) => Math.round((v ?? 0) / 1e6);
+    return { commercial: initiale(nom), p1_ca: m(de(p1)?.caRealise), p1_obj: m(de(p1)?.caObjectif), p2_ca: m(de(p2)?.caRealise), p2_obj: m(de(p2)?.caObjectif) };
+  });
+  const libelles: Record<string, string> = { p1_ca: `CA ${p1 ?? ""}`, p1_obj: `Obj. ${p1 ?? ""}`, p2_ca: `CA ${p2 ?? ""}`, p2_obj: `Obj. ${p2 ?? ""}` };
+  const [periode, setPeriode] = useState(p1 ?? "");
   const [activeTab, setActiveTab] = useState("apercu");
 
   const filtered = commissions.filter((c) => !periode || c.periode === periode);
@@ -172,19 +172,16 @@ export default function CommissionsPage() {
                   <YAxis tick={{ fontSize: 11, fill: "#6B7B6B" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}M`} />
                   <Tooltip
                     contentStyle={{ background: "white", border: "1px solid #E2E8E2", borderRadius: "8px", fontSize: 12 }}
-                    formatter={(v, n) => [
-                      `${Number(v)}M FCFA`,
-                      n === "sep_ca" ? "CA Sept." : n === "sep_obj" ? "Obj. Sept." : n === "aou_ca" ? "CA Août" : "Obj. Août",
-                    ]}
+                    formatter={(v, n) => [`${Number(v)}M FCFA`, libelles[String(n)] ?? String(n)]}
                   />
                   <Legend
                     iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11 }}
-                    formatter={(v) => v === "sep_ca" ? "CA Sept." : v === "sep_obj" ? "Obj. Sept." : v === "aou_ca" ? "CA Août" : "Obj. Août"}
+                    formatter={(v) => libelles[String(v)] ?? String(v)}
                   />
-                  <Bar dataKey="sep_ca" fill="#DC5E13" radius={[3, 3, 0, 0]} maxBarSize={18} />
-                  <Bar dataKey="sep_obj" fill="#FFD0B0" radius={[3, 3, 0, 0]} maxBarSize={18} />
-                  <Bar dataKey="aou_ca" fill="#D4A017" radius={[3, 3, 0, 0]} maxBarSize={18} />
-                  <Bar dataKey="aou_obj" fill="#FFE082" radius={[3, 3, 0, 0]} maxBarSize={18} />
+                  <Bar dataKey="p1_ca" fill="#DC5E13" radius={[3, 3, 0, 0]} maxBarSize={18} />
+                  <Bar dataKey="p1_obj" fill="#FFD0B0" radius={[3, 3, 0, 0]} maxBarSize={18} />
+                  <Bar dataKey="p2_ca" fill="#D4A017" radius={[3, 3, 0, 0]} maxBarSize={18} />
+                  <Bar dataKey="p2_obj" fill="#FFE082" radius={[3, 3, 0, 0]} maxBarSize={18} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

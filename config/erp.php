@@ -191,6 +191,58 @@ return [
             ],
         ],
 
+        // ─── Finance : opérations ─────────────────────────────────────
+        'notes-frais' => [
+            'model' => App\Models\NoteFrais::class, 'module' => 'finance',
+            'search' => ['beneficiaire', 'description'], 'filters' => ['statut', 'categorie', 'filiale_id'], 'sort' => '-date',
+            'rules' => [
+                'employe_id' => 'nullable|exists:employes,id', 'beneficiaire' => 'required|string|max:150', 'poste' => 'nullable|string|max:120',
+                'date' => 'required|date', 'categorie' => 'required|in:transport,hebergement,repas,formation,fournitures,autre',
+                'description' => 'required|string|max:255', 'montant' => 'required|numeric|min:0', 'justificatif' => 'boolean',
+                'fichier_id' => 'nullable|exists:fichiers,id', 'statut' => 'in:en_attente,approuve,rejete,rembourse',
+                'filiale_id' => 'nullable|exists:filiales,id', 'commentaire' => 'nullable|string',
+            ],
+        ],
+        'paiements' => [
+            'model' => App\Models\Paiement::class, 'module' => 'finance',
+            'search' => ['numero', 'ref_facture', 'reference', 'emetteur'], 'filters' => ['statut', 'mode_reglement', 'filiale_id', 'client_id'], 'sort' => '-date_emission',
+            'rules' => [
+                'numero' => 'nullable|string|max:40', 'date_emission' => 'nullable|date', 'date_reglement' => 'nullable|date',
+                'client_id' => 'nullable|exists:clients,id', 'facture_id' => 'nullable|exists:factures,id', 'ref_facture' => 'nullable|string|max:40',
+                'montant_ht' => 'nullable|numeric', 'tva' => 'nullable|numeric', 'montant_ttc' => 'required|numeric|min:0',
+                'mode_reglement' => 'required|in:virement,cheque,especes,mobile_money,compensation', 'reference' => 'nullable|string|max:60',
+                'statut' => 'in:valide,en_attente,annule', 'filiale_id' => 'nullable|exists:filiales,id', 'emetteur' => 'nullable|string|max:120',
+            ],
+        ],
+        'comptes-bancaires' => [
+            'model' => App\Models\CompteBancaire::class, 'module' => 'finance',
+            'search' => ['nom', 'banque', 'numero'], 'filters' => ['filiale_id', 'actif'], 'sort' => 'nom',
+            'rules' => [
+                'nom' => 'required|string|max:150', 'banque' => 'nullable|string|max:100', 'numero' => 'nullable|string|max:40',
+                'devise' => 'nullable|string|max:8', 'solde' => 'required|numeric', 'date_releve' => 'nullable|date',
+                'filiale_id' => 'nullable|exists:filiales,id', 'actif' => 'boolean',
+            ],
+        ],
+        'declarations' => [
+            'model' => App\Models\Declaration::class, 'module' => 'rh', 'also' => ['finance'],
+            'search' => ['libelle', 'periode', 'reference'], 'filters' => ['type', 'statut', 'filiale_id'], 'sort' => '-echeance',
+            'rules' => [
+                'type' => 'required|in:CNPS,ITS,TS,FDFP', 'libelle' => 'required|string|max:150', 'periode' => 'required|string|max:40',
+                'echeance' => 'required|date', 'montant' => 'required|numeric|min:0', 'statut' => 'in:a_soumettre,soumise,validee,en_retard',
+                'reference' => 'nullable|string|max:60', 'date_soumission' => 'nullable|date', 'filiale_id' => 'nullable|exists:filiales,id',
+            ],
+        ],
+        'livraisons' => [
+            'model' => App\Models\Livraison::class, 'module' => 'commercial',
+            'search' => ['numero', 'ref_commande', 'destination', 'transporteur'], 'filters' => ['statut', 'filiale_id', 'client_id'], 'sort' => '-date_prevue',
+            'rules' => [
+                'numero' => 'nullable|string|max:40', 'client_id' => 'nullable|exists:clients,id', 'ref_commande' => 'nullable|string|max:40',
+                'date_commande' => 'nullable|date', 'date_prevue' => 'required|date', 'date_livraison' => 'nullable|date',
+                'articles' => 'nullable|array', 'destination' => 'nullable|string|max:255', 'transporteur' => 'nullable|string|max:120',
+                'statut' => 'in:en_attente,en_cours,livree,retard,annulee', 'filiale_id' => 'nullable|exists:filiales,id',
+            ],
+        ],
+
         // ─── Commercial / CRM / Contacts ──────────────────────────────
         'clients' => [
             'model' => App\Models\Client::class, 'module' => 'commercial', 'also' => ['secretariat'],
