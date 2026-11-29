@@ -1,6 +1,6 @@
 "use client";
-import { evolutionMensuelle } from "@/lib/mock/dashboard";
-import { formatMontant } from "@/lib/mock/finance";
+import { evolutionMensuelle } from "@/lib/data/dashboard";
+import { formatMontant } from "@/lib/data/finance";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
 
 const data = evolutionMensuelle.slice(-12);

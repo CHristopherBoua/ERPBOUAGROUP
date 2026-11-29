@@ -1,0 +1,42 @@
+<?php
+
+return [
+    'accepted' => 'Le champ :attribute doit être accepté.',
+    'after' => 'Le champ :attribute doit être une date postérieure au :date.',
+    'after_or_equal' => 'Le champ :attribute doit être une date postérieure ou égale au :date.',
+    'array' => 'Le champ :attribute doit être une liste.',
+    'between' => ['numeric' => 'Le champ :attribute doit être entre :min et :max.', 'string' => 'Le champ :attribute doit contenir entre :min et :max caractères.', 'array' => 'Le champ :attribute doit contenir entre :min et :max éléments.', 'file' => 'Le fichier :attribute doit peser entre :min et :max Ko.'],
+    'boolean' => 'Le champ :attribute doit être vrai ou faux.',
+    'confirmed' => 'La confirmation du champ :attribute ne correspond pas.',
+    'current_password' => 'Le mot de passe actuel est incorrect.',
+    'date' => 'Le champ :attribute doit être une date valide.',
+    'date_format' => 'Le champ :attribute doit respecter le format :format.',
+    'email' => 'Le champ :attribute doit être une adresse e-mail valide.',
+    'exists' => 'La valeur du champ :attribute est inconnue.',
+    'file' => 'Le champ :attribute doit être un fichier.',
+    'in' => 'La valeur du champ :attribute est invalide.',
+    'integer' => 'Le champ :attribute doit être un entier.',
+    'ip' => 'Le champ :attribute doit être une adresse IP valide.',
+    'max' => ['numeric' => 'Le champ :attribute ne peut pas dépasser :max.', 'string' => 'Le champ :attribute ne peut pas dépasser :max caractères.', 'array' => 'Le champ :attribute ne peut pas contenir plus de :max éléments.', 'file' => 'Le fichier :attribute ne peut pas dépasser :max Ko.'],
+    'min' => ['numeric' => 'Le champ :attribute doit être au moins :min.', 'string' => 'Le champ :attribute doit contenir au moins :min caractères.', 'array' => 'Le champ :attribute doit contenir au moins :min éléments.', 'file' => 'Le fichier :attribute doit peser au moins :min Ko.'],
+    'not_regex' => 'Le format du champ :attribute est invalide.',
+    'numeric' => 'Le champ :attribute doit être un nombre.',
+    'password' => [
+        'letters' => 'Le champ :attribute doit contenir au moins une lettre.',
+        'mixed' => 'Le champ :attribute doit contenir au moins une majuscule et une minuscule.',
+        'numbers' => 'Le champ :attribute doit contenir au moins un chiffre.',
+        'symbols' => 'Le champ :attribute doit contenir au moins un symbole.',
+        'uncompromised' => 'Ce :attribute est apparu dans une fuite de données. Choisissez-en un autre.',
+    ],
+    'required' => 'Le champ :attribute est obligatoire.',
+    'string' => 'Le champ :attribute doit être un texte.',
+    'unique' => 'Cette valeur de :attribute est déjà utilisée.',
+    'url' => 'Le champ :attribute doit être une URL valide.',
+
+    'attributes' => [
+        'filiale_id' => 'filiale', 'client_id' => 'client', 'employe_id' => 'employé', 'poste_id' => 'poste',
+        'date_debut' => 'date de début', 'date_fin' => 'date de fin', 'date_reception' => 'date de réception',
+        'montant_ht' => 'montant HT', 'password' => 'mot de passe', 'name' => 'nom', 'contact_nom' => 'contact',
+        'type_contrat' => 'type de contrat', 'prix_unitaire' => 'prix unitaire', 'budget_initial' => 'budget initial',
+    ],
+];

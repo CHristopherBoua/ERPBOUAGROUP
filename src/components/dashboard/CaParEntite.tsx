@@ -1,5 +1,5 @@
-import { filialesJour } from "@/lib/mock/dashboard";
-import { formatMontant } from "@/lib/mock/finance";
+import { filialesJour } from "@/lib/data/dashboard";
+import { formatMontant } from "@/lib/data/finance";
 import { ArrowDownCircle, BarChart3 } from "lucide-react";
 
 export function CaParEntite() {

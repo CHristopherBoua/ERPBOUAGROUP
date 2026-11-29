@@ -9,7 +9,7 @@ import { KpiCard } from "@/components/ui/KpiCard";
 import { StatBar } from "@/components/ui/StatBar";
 import {
   factures, statutFactureColors, statutFactureLabels, formatMontant, type Facture,
-} from "@/lib/mock/finance";
+} from "@/lib/data/finance";
 import {
   Receipt, Plus, Download, Send, Eye, AlertTriangle, CheckCircle,
   Clock, FileText, TrendingUp,

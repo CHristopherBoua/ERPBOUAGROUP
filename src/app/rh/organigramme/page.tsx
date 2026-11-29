@@ -4,7 +4,7 @@ import { ERPLayout } from "@/components/layout/ERPLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
-import { employes, statutColors, statutLabels } from "@/lib/mock/employes";
+import { employes, statutColors, statutLabels } from "@/lib/data/employes";
 import { Building2, ChevronDown, ChevronRight, Users } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/cn";

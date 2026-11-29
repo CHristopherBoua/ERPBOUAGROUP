@@ -12,7 +12,7 @@ import {
   statutPointageColors,
   statutPointageLabels,
   type Pointage,
-} from "@/lib/mock/pointages";
+} from "@/lib/data/pointages";
 import { Clock, Users, AlertTriangle, CheckCircle, Download, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/cn";
 

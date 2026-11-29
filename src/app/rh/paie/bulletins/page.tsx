@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Avatar } from "@/components/ui/Avatar";
 import {
   bulletins, statutBulletinColors, statutBulletinLabels, type BulletinPaie,
-} from "@/lib/mock/rh-extra";
+} from "@/lib/data/rh-extra";
 import {
   FileText, DollarSign, Users, CheckCircle, Send, Download, Eye, Plus,
 } from "lucide-react";

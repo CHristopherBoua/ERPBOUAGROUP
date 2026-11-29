@@ -1,4 +1,4 @@
-import { filialesJour, visiteursTotaux, clientsTotaux } from "@/lib/mock/dashboard";
+import { filialesJour, visiteursTotaux, clientsTotaux } from "@/lib/data/dashboard";
 import { Users, UserCheck, Building2 } from "lucide-react";
 
 export function ClienteleJour() {

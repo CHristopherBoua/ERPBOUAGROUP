@@ -1,5 +1,5 @@
 "use client";
-import { factures, formatMontant } from "@/lib/mock/finance";
+import { factures, formatMontant } from "@/lib/data/finance";
 import { CheckCircle2, Clock4, AlertCircle } from "lucide-react";
 
 export function RecouvrementCard() {

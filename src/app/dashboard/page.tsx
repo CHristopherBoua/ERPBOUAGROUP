@@ -19,13 +19,19 @@ import { TableauDonnees } from "@/components/dashboard/TableauDonnees";
 import { ClienteleJour } from "@/components/dashboard/ClienteleJour";
 import { CaParEntite } from "@/components/dashboard/CaParEntite";
 import { DepensesParEntite } from "@/components/dashboard/DepensesParEntite";
-import { factures, formatMontant } from "@/lib/mock/finance";
+import Link from "next/link";
+import { factures, transactions, formatMontant } from "@/lib/data/finance";
 import {
   entreesDuJour,
   visiteursTotaux,
   clientsTotaux,
   filialesJour,
-} from "@/lib/mock/dashboard";
+  evolutionMensuelle,
+} from "@/lib/data/dashboard";
+import { employes } from "@/lib/data/employes";
+import { pointages } from "@/lib/data/pointages";
+import { kpis } from "@/lib/data/store";
+import { useApi } from "@/lib/useApi";
 import {
   DollarSign,
   Wallet,
@@ -39,55 +45,50 @@ import {
   Receipt,
 } from "lucide-react";
 
-const initialAlerts: Alert[] = [
-  {
-    id: "1",
-    level: "danger",
-    title: "Stock critique : Pompes centrifuges (Industrie)",
-    description: "Quantité disponible : 3 unités — seuil minimum : 10",
-    time: "Il y a 1h",
-  },
-  {
-    id: "2",
-    level: "warning",
-    title: "Dépassement budgétaire — Département Marketing",
-    description: "Budget engagé à 112% pour Septembre 2026",
-    time: "Il y a 2h",
-  },
-  {
-    id: "3",
-    level: "warning",
-    title: "14 demandes de congés en attente de validation",
-    description: "Délai maximum 48h dépassé pour 6 demandes",
-    time: "Il y a 3h",
-  },
-  {
-    id: "4",
-    level: "info",
-    title: "Déclaration CNSS — échéance le 25 septembre",
-    description: "Rappel : 8 jours restants pour soumettre la DAS",
-    time: "",
-  },
-];
+type ApiAlerte = { id: number; niveau: string; titre: string; message: string | null; derniereDetection: string | null };
 
-// Derived KPIs
-const caMois = 2_475_000_000;
-const facImpayeesMois = factures
-  .filter(
-    (f) =>
-      f.soldeRestant > 0 &&
-      f.statut !== "brouillon" &&
-      f.statut !== "annulee" &&
-      f.date.startsWith("2026-09")
-  )
-  .reduce((s, f) => s + f.soldeRestant, 0);
+const niveauToLevel: Record<string, Alert["level"]> = { critique: "danger", attention: "warning", info: "info" };
+
+function depuis(iso: string | null) {
+  if (!iso) return "";
+  const min = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  return min < 60 ? `Il y a ${min} min` : min < 1440 ? `Il y a ${Math.round(min / 60)} h` : new Date(iso).toLocaleDateString("fr-FR");
+}
+
+const pct = (a: number, b: number) => (b ? Math.round(((a - b) / b) * 1000) / 10 : undefined);
 
 export default function DashboardPage() {
-  const [alerts, setAlerts] = useState<Alert[]>(initialAlerts);
+  // Alertes réelles du centre d'alertes (4 plus importantes).
+  const { data: alertData } = useApi<{ data: ApiAlerte[] }>("alertes", { statut: "ouverte" });
+  const [dismissed, setDismissed] = useState<string[]>([]);
+  const alerts: Alert[] = (alertData?.data ?? []).slice(0, 4).map((a) => ({
+    id: String(a.id),
+    level: niveauToLevel[a.niveau] ?? "info",
+    title: a.titre,
+    description: a.message ?? "",
+    time: depuis(a.derniereDetection),
+  })).filter((a) => !dismissed.includes(a.id));
 
   function dismissAlert(id: string) {
-    setAlerts((prev) => prev.filter((a) => a.id !== id));
+    setDismissed((prev) => [...prev, id]);
   }
+
+  // Indicateurs calculés à partir des données MySQL chargées au démarrage.
+  const moisCourant = new Date().toISOString().slice(0, 7);
+  const libelleMois = new Date().toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  const caMois = filialesJour.reduce((s, f) => s + f.caMois, 0);
+  const [precedent, dernier] = evolutionMensuelle.slice(-2);
+  const tendanceCa = dernier && precedent ? pct(dernier.ca, precedent.ca) : undefined;
+  const facImpayeesMois = factures
+    .filter((f) => f.soldeRestant > 0 && f.statut !== "brouillon" && f.statut !== "annulee" && f.date.startsWith(moisCourant))
+    .reduce((s, f) => s + f.soldeRestant, 0);
+  const tresorerie = transactions
+    .filter((t) => ["Banque", "Caisse"].includes(t.journal) && t.statut !== "annule")
+    .reduce((s, t) => s + t.credit - t.debit, 0);
+  const aujourdHui = new Date().toISOString().slice(0, 10);
+  const presents = pointages.filter((p) => p.date === aujourdHui && p.entree).length;
+  const actifs = employes.filter((e) => e.statut !== "suspendu").length;
+  const tauxPresence = actifs ? Math.round((presents / actifs) * 100) : 0;
 
   return (
     <ERPLayout title="Tableau de bord — Vue DG">
@@ -110,9 +111,9 @@ export default function DashboardPage() {
         <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
           <KpiCard
             title="CA Global (mois)"
-            value="2,475M"
-            subtitle="FCFA"
-            trend={8.4}
+            value={dernier ? formatMontant(dernier.ca) : "—"}
+            subtitle={dernier?.mois}
+            trend={tendanceCa}
             trendLabel="vs mois précédent"
             icon={TrendingUp}
             color="green"
@@ -120,40 +121,36 @@ export default function DashboardPage() {
           />
           <KpiCard
             title="Trésorerie nette"
-            value="3,842M"
-            subtitle="FCFA toutes filiales"
-            trend={2.1}
+            value={formatMontant(tresorerie)}
+            subtitle="Banque + caisse (écritures)"
             icon={Wallet}
             color="gold"
           />
           <KpiCard
             title="Effectif total"
-            value="970"
-            subtitle="Employés actifs"
-            trend={1.3}
-            trendLabel="vs mois précédent"
+            value={String(kpis.employes ?? employes.length)}
+            subtitle={`${kpis.employesActifs ?? 0} actifs`}
             icon={Users}
             color="blue"
           />
           <KpiCard
             title="Taux de présence"
-            value="87%"
-            subtitle="Moyenne inter-filiales"
-            trend={-0.8}
+            value={`${tauxPresence}%`}
+            subtitle={`${presents} pointé(s) aujourd'hui`}
             icon={Users}
             color="green"
           />
           <KpiCard
             title="Stock critique"
-            value="7"
-            subtitle="Références en alerte"
+            value={String(kpis.stockBas ?? 0)}
+            subtitle="Références sous le seuil"
             icon={Package}
             color="red"
           />
           <KpiCard
             title="Tickets IT ouverts"
-            value="23"
-            subtitle="dont 5 prioritaires"
+            value={String(kpis.ticketsOuverts ?? 0)}
+            subtitle={`${kpis.alertesCritiques ?? 0} alerte(s) critique(s)`}
             icon={Ticket}
             color="orange"
           />
@@ -175,9 +172,7 @@ export default function DashboardPage() {
             <KpiCard
               title="Chiffre d'affaires du mois"
               value={formatMontant(caMois)}
-              subtitle="Septembre 2026"
-              trend={8.4}
-              trendLabel="vs Août 2026"
+              subtitle={`Factures émises — ${libelleMois}`}
               icon={TrendingUp}
               color="gold"
               highlight
@@ -185,7 +180,7 @@ export default function DashboardPage() {
             <KpiCard
               title="Factures impayées du mois"
               value={formatMontant(facImpayeesMois)}
-              subtitle="Septembre 2026"
+              subtitle={libelleMois}
               icon={Receipt}
               color="red"
             />
@@ -228,7 +223,7 @@ export default function DashboardPage() {
         {/* Évolution de l'entreprise */}
         <div>
           <h2 className="text-sm font-semibold text-[color:var(--color-foreground)] mb-2">
-            Évolution de l'entreprise
+            Évolution de l&apos;entreprise
           </h2>
           <EvolutionEntreprise />
         </div>
@@ -270,14 +265,15 @@ export default function DashboardPage() {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
-              { label: "Nouvelle facture", icon: DollarSign, href: "/finance/facturation/new" },
-              { label: "Valider congés", icon: Users, href: "/rh/conges", badge: "14" },
-              { label: "Bon de commande", icon: Package, href: "/commercial/devis/new" },
-              { label: "Rapport financier", icon: TrendingUp, href: "/finance/etats" },
+              { label: "Factures clients", icon: DollarSign, href: "/finance/facturation/clients" },
+              { label: "Valider congés", icon: Users, href: "/rh/conges", badge: kpis.congesEnAttente ? String(kpis.congesEnAttente) : undefined },
+              { label: "Devis & commandes", icon: Package, href: "/commercial/devis" },
+              { label: "Data analyse", icon: TrendingUp, href: "/analytics" },
             ].map((action) => {
               const Icon = action.icon;
               return (
-                <button
+                <Link
+                  href={action.href}
                   key={action.label}
                   className="flex flex-col items-center justify-center gap-2 p-3 rounded-xl border border-[color:var(--color-border)] hover:border-[color:var(--color-primary)] hover:bg-[#FFF0E8] transition-all text-center relative"
                 >
@@ -292,7 +288,7 @@ export default function DashboardPage() {
                   <span className="text-xs font-medium text-[color:var(--color-foreground)]">
                     {action.label}
                   </span>
-                </button>
+                </Link>
               );
             })}
           </div>

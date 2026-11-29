@@ -9,7 +9,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { StatBar } from "@/components/ui/StatBar";
 import {
   commissions, statutCommissionColors, statutCommissionLabels, formatMontantCom, type Commission,
-} from "@/lib/mock/commercial";
+} from "@/lib/data/commercial";
 import {
   Award, TrendingUp, DollarSign, Target, CheckCircle, ChevronDown,
   BarChart3, Download,

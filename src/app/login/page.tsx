@@ -1,22 +1,49 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Eye, EyeOff, Lock, Mail, Globe, Fingerprint, QrCode } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, Globe, Fingerprint, QrCode, AlertCircle } from "lucide-react";
+import { useAuth } from "@/lib/auth";
+import { ApiError } from "@/lib/api";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { login, status, can, error: authError } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("expire")) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setError("Votre session a expiré. Reconnectez-vous.");
+    }
+  }, []);
+
+  // Déjà connecté : direction l'accueil adapté au rôle.
+  useEffect(() => {
+    if (status === "ready") router.replace(can("dashboard") ? "/dashboard" : "/self-service");
+    if (status === "error") {
+      // Connexion acceptée mais chargement des données impossible.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setError(authError ?? "Chargement des données impossible");
+      setLoading(false);
+    }
+  }, [status, can, router, authError]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 800));
-    router.push("/dashboard");
+    setError(null);
+    try {
+      await login(email, password);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.firstMessage : "Connexion impossible");
+      setLoading(false);
+    }
   }
 
   return (
@@ -77,6 +104,12 @@ export default function LoginPage() {
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            {error && (
+              <div className="flex items-start gap-2 p-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
+                <AlertCircle size={16} className="shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
             <div>
               <label className="block text-sm font-medium text-[color:var(--color-foreground)] mb-1.5">
                 Adresse email

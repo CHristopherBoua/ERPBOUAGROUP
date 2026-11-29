@@ -12,7 +12,7 @@ import {
   statutPosteColors, statutPosteLabels,
   statutCandidatColors, statutCandidatLabels,
   type Poste,
-} from "@/lib/mock/rh-extra";
+} from "@/lib/data/rh-extra";
 import {
   UserPlus, Briefcase, Users, Clock, CheckCircle,
   MapPin, Building2, Calendar, ChevronRight, Plus, Star,

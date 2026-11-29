@@ -9,7 +9,7 @@ import { FilterSelect } from "@/components/ui/SearchBar";
 import { StatBar } from "@/components/ui/StatBar";
 import {
   formations, statutFormationColors, statutFormationLabels, type Formation,
-} from "@/lib/mock/rh-extra";
+} from "@/lib/data/rh-extra";
 import {
   GraduationCap, Users, DollarSign, Award, Calendar, MapPin,
   Building2, Plus, ChevronRight,

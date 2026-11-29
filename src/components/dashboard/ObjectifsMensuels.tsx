@@ -1,4 +1,4 @@
-import { evolutionMensuelle } from "@/lib/mock/dashboard";
+import { evolutionMensuelle } from "@/lib/data/dashboard";
 import { CheckCircle2, MinusCircle, XCircle } from "lucide-react";
 
 const data = evolutionMensuelle

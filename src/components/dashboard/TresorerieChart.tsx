@@ -11,18 +11,30 @@ import {
   ReferenceLine,
 } from "recharts";
 
-const data = [
-  { semaine: "S-8", entrees: 850, sorties: -620 },
-  { semaine: "S-7", entrees: 720, sorties: -780 },
-  { semaine: "S-6", entrees: 940, sorties: -590 },
-  { semaine: "S-5", entrees: 680, sorties: -710 },
-  { semaine: "S-4", entrees: 1020, sorties: -640 },
-  { semaine: "S-3", entrees: 890, sorties: -820 },
-  { semaine: "S-2", entrees: 750, sorties: -680 },
-  { semaine: "S-1", entrees: 1150, sorties: -740 },
-];
+import { transactions } from "@/lib/data/finance";
+
+/** Entrées (crédits) et sorties (débits) des écritures, par semaine glissante — en millions. */
+function buildData() {
+  const now = new Date();
+  now.setHours(23, 59, 59, 999);
+  return Array.from({ length: 8 }, (_, i) => {
+    const fin = new Date(now.getTime() - (7 - i) * 7 * 86400000);
+    const debut = new Date(fin.getTime() - 7 * 86400000);
+    const tx = transactions.filter((t) => {
+      const d = new Date(t.date);
+      return t.statut !== "annule" && d > debut && d <= fin;
+    });
+    const m = (n: number) => Math.round(n / 1e5) / 10;
+    return {
+      semaine: i === 7 ? "Cette sem." : `S-${7 - i}`,
+      entrees: m(tx.reduce((s, t) => s + t.credit, 0)),
+      sorties: -m(tx.reduce((s, t) => s + t.debit, 0)),
+    };
+  });
+}
 
 export function TresorerieChart() {
+  const data = buildData();
   return (
     <div className="bg-white rounded-xl border border-[color:var(--color-border)] p-4">
       <div className="flex items-center justify-between mb-4">

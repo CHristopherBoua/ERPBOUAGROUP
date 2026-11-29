@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import { evolutionMensuelle } from "@/lib/mock/dashboard";
-import { formatMontant } from "@/lib/mock/finance";
+import { evolutionMensuelle } from "@/lib/data/dashboard";
+import { formatMontant } from "@/lib/data/finance";
 import { CheckCircle2, MinusCircle, XCircle, Table2 } from "lucide-react";
 
 export function TableauDonnees() {

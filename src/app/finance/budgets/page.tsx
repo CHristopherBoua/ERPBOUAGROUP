@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { SearchBar, FilterSelect } from "@/components/ui/SearchBar";
 import { KpiCard } from "@/components/ui/KpiCard";
 import { StatBar } from "@/components/ui/StatBar";
-import { budgets, formatMontant, type LigneBudget } from "@/lib/mock/finance";
+import { budgets, formatMontant, type LigneBudget } from "@/lib/data/finance";
 import { PiggyBank, AlertTriangle, CheckCircle, TrendingUp, Download, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
 

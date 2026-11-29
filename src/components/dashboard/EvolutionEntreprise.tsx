@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import { evolutionMensuelle, type MoisEvolution } from "@/lib/mock/dashboard";
-import { formatMontant } from "@/lib/mock/finance";
+import { evolutionMensuelle, type MoisEvolution } from "@/lib/data/dashboard";
+import { formatMontant } from "@/lib/data/finance";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from "recharts";
 import { TrendingUp, Award, CalendarDays, Target } from "lucide-react";
 

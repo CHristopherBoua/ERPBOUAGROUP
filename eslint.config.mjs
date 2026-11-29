@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // API Laravel (PHP) : hors du périmètre ESLint.
+    "backend/**",
   ]),
 ]);
 

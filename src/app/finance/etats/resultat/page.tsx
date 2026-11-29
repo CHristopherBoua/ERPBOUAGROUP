@@ -4,7 +4,7 @@ import { ERPLayout } from "@/components/layout/ERPLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatBar } from "@/components/ui/StatBar";
 import { BarChart3, Download, TrendingUp, TrendingDown, Minus } from "lucide-react";
-import { formatMontant } from "@/lib/mock/finance";
+import { formatMontant } from "@/lib/data/finance";
 import { cn } from "@/lib/cn";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,

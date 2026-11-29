@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { SearchBar, FilterSelect } from "@/components/ui/SearchBar";
 import { KpiCard } from "@/components/ui/KpiCard";
 import { Badge } from "@/components/ui/Badge";
-import { produits, formatMontantCom, type Produit } from "@/lib/mock/commercial";
+import { produits, formatMontantCom, type Produit } from "@/lib/data/commercial";
 import {
   Package, Tag, Boxes, TrendingUp, AlertTriangle,
   Plus, Download, LayoutGrid, List, Edit, Eye,

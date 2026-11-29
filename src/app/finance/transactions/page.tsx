@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/Badge";
 import { KpiCard } from "@/components/ui/KpiCard";
 import {
   transactions, statutTxColors, statutTxLabels, formatMontant,
-} from "@/lib/mock/finance";
+} from "@/lib/data/finance";
 import { DollarSign, Plus, Download, ArrowUpRight, ArrowDownLeft, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/cn";
 

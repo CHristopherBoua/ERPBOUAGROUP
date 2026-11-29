@@ -1,4 +1,4 @@
-import { clients, formatMontantCom } from "@/lib/mock/commercial";
+import { clients, formatMontantCom } from "@/lib/data/commercial";
 import { Trophy } from "lucide-react";
 
 const MEDALS = ["#D4A017", "#9CA3AF", "#CD7F32", "#6B7280", "#6B7280"];

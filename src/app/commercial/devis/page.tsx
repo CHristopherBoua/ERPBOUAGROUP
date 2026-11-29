@@ -8,7 +8,7 @@ import { KpiCard } from "@/components/ui/KpiCard";
 import { Badge } from "@/components/ui/Badge";
 import {
   devis, statutDevisColors, statutDevisLabels, formatMontantCom, type Devis,
-} from "@/lib/mock/commercial";
+} from "@/lib/data/commercial";
 import {
   ShoppingCart, FileText, CheckCircle, Clock, AlertTriangle,
   Plus, Download, Eye, Send, Copy,

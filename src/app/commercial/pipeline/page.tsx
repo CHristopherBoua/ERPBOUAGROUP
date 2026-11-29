@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/Badge";
 import { FilterSelect } from "@/components/ui/SearchBar";
 import {
   opportunites, etapeColors, etapeLabels, formatMontantCom, type Opportunite, type EtapePipeline,
-} from "@/lib/mock/commercial";
+} from "@/lib/data/commercial";
 import {
   TrendingUp, Target, DollarSign, Clock, ChevronRight, Plus, LayoutGrid, List,
 } from "lucide-react";
