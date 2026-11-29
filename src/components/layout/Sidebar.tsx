@@ -5,7 +5,8 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { ChevronDown, ChevronRight, X } from "lucide-react";
-import { navigation, type NavItem } from "@/lib/nav";
+import { visibleNavigation, type NavItem } from "@/lib/nav";
+import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/cn";
 
 type SidebarProps = {
@@ -21,8 +22,8 @@ function NavItemRow({
   depth?: number;
 }) {
   const pathname = usePathname();
-  const [expanded, setExpanded] = useState(false);
-  const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
+  const isActive = pathname === item.href.split("?")[0] || pathname.startsWith(item.href + "/");
+  const [expanded, setExpanded] = useState(isActive);
   const hasChildren = item.children && item.children.length > 0;
   const Icon = item.icon;
 
@@ -84,6 +85,9 @@ function NavItemRow({
 }
 
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
+  const { user, can } = useAuth();
+  const sections = visibleNavigation(can);
+
   return (
     <>
       {/* Overlay mobile */}
@@ -126,8 +130,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
 
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
-          {navigation.map((section) => (
-            <div key={section.title}>
+          {sections.map((section, i) => (
+            <div key={`${section.title}-${i}`}>
               {section.title && (
                 <p className="text-xs font-semibold uppercase tracking-wider text-[color:var(--color-sidebar-text)] opacity-50 px-3 mb-2">
                   {section.title}
@@ -145,12 +149,15 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         {/* Footer utilisateur */}
         <div className="px-4 py-3 border-t border-[color:var(--color-primary)]">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-[color:var(--color-primary-light)] flex items-center justify-center text-white text-xs font-bold">
-              DG
+            <div className="w-8 h-8 rounded-full bg-[color:var(--color-primary-light)] flex items-center justify-center text-white text-xs font-bold uppercase">
+              {user?.initiales ?? "?"}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-white text-sm font-medium truncate">Directeur Général</p>
-              <p className="text-[color:var(--color-sidebar-text)] text-xs truncate opacity-70">admin@bouagroup.com</p>
+              <p className="text-white text-sm font-medium truncate">{user?.name}</p>
+              <p className="text-[color:var(--color-sidebar-text)] text-xs truncate opacity-70">
+                {user?.roleLabel}
+                {user?.estSousUtilisateur && " · délégué"}
+              </p>
             </div>
           </div>
         </div>

@@ -7,7 +7,7 @@ import { ERPLayout } from "@/components/layout/ERPLayout";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { StatBar } from "@/components/ui/StatBar";
-import { getEmployeById, statutLabels, statutColors } from "@/lib/mock/employes";
+import { getEmployeById, statutLabels, statutColors } from "@/lib/data/employes";
 import {
   ArrowLeft,
   Mail,

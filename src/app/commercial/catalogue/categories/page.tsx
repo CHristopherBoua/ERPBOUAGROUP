@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { KpiCard } from "@/components/ui/KpiCard";
 import { Badge } from "@/components/ui/Badge";
 import { StatBar } from "@/components/ui/StatBar";
-import { produits, formatMontantCom } from "@/lib/mock/commercial";
+import { produits, formatMontantCom } from "@/lib/data/commercial";
 import {
   Tag, Package, TrendingUp, AlertTriangle,
   Plus, ChevronRight, Edit, Boxes,

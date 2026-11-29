@@ -9,7 +9,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { StatBar } from "@/components/ui/StatBar";
 import {
   evaluations, statutEvalColors, statutEvalLabels, type Evaluation,
-} from "@/lib/mock/rh-extra";
+} from "@/lib/data/rh-extra";
 import {
   Star, TrendingUp, Users, Award, ChevronRight, Plus,
   CheckCircle, Target,

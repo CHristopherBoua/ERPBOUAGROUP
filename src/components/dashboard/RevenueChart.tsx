@@ -11,30 +11,36 @@ import {
   Legend,
 } from "recharts";
 
-const data = [
-  { mois: "Jan", strategie: 420, fintech: 310, industrie: 180, distribution: 250 },
-  { mois: "Fév", strategie: 390, fintech: 345, industrie: 210, distribution: 270 },
-  { mois: "Mar", strategie: 520, fintech: 380, industrie: 195, distribution: 290 },
-  { mois: "Avr", strategie: 470, fintech: 420, industrie: 230, distribution: 310 },
-  { mois: "Mai", strategie: 580, fintech: 460, industrie: 265, distribution: 340 },
-  { mois: "Jun", strategie: 610, fintech: 490, industrie: 280, distribution: 355 },
-  { mois: "Jul", strategie: 570, fintech: 510, industrie: 295, distribution: 370 },
-  { mois: "Aoû", strategie: 640, fintech: 480, industrie: 310, distribution: 385 },
-  { mois: "Sep", strategie: 720, fintech: 540, industrie: 325, distribution: 400 },
-];
+import { factures } from "@/lib/data/finance";
+import { filiales as filialesStore } from "@/lib/data/store";
 
-const filiales = [
-  { key: "strategie", label: "Stratégie & Influence", color: "#DC5E13" },
-  { key: "fintech", label: "Fintech", color: "#D4A017" },
-  { key: "industrie", label: "Industrie", color: "#1565C0" },
-  { key: "distribution", label: "Distribution", color: "#6A1B9A" },
-];
+const MOIS = ["Jan", "Fév", "Mar", "Avr", "Mai", "Jun", "Jul", "Aoû", "Sep", "Oct", "Nov", "Déc"];
 
 function formatMillions(v: number) {
   return `${v}M FCFA`;
 }
 
+/** CA facturé (TTC, hors brouillons) des 9 derniers mois, par filiale — en millions. */
+function buildData() {
+  const now = new Date();
+  const filiales = filialesStore.map((f) => ({ key: `f${f.id}`, label: f.nom, color: f.couleur }));
+  const data = Array.from({ length: 9 }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - 8 + i, 1);
+    const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    const row: Record<string, number | string> = { mois: MOIS[d.getMonth()] };
+    for (const f of filialesStore) {
+      const total = factures
+        .filter((x) => x.filiale === f.nom && x.date.startsWith(ym) && !["brouillon", "annulee"].includes(x.statut))
+        .reduce((s, x) => s + x.montantTTC, 0);
+      row[`f${f.id}`] = Math.round(total / 1e5) / 10;
+    }
+    return row;
+  });
+  return { data, filiales };
+}
+
 export function RevenueChart() {
+  const { data, filiales } = buildData();
   return (
     <div className="bg-white rounded-xl border border-[color:var(--color-border)] p-4">
       <div className="flex items-center justify-between mb-4">
@@ -46,10 +52,6 @@ export function RevenueChart() {
             9 derniers mois — en millions FCFA
           </p>
         </div>
-        <select className="text-xs border border-[color:var(--color-border)] rounded-lg px-2 py-1.5 text-[color:var(--color-muted)] bg-white outline-none">
-          <option>2026</option>
-          <option>2025</option>
-        </select>
       </div>
       <ResponsiveContainer width="100%" height={240}>
         <AreaChart data={data} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>

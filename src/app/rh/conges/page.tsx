@@ -12,7 +12,7 @@ import {
   statutCongeLabels,
   statutCongeColors,
   type DemandeConge,
-} from "@/lib/mock/conges";
+} from "@/lib/data/conges";
 import {
   CalendarDays,
   Plus,
@@ -24,6 +24,7 @@ import {
   Filter,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { api, ApiError } from "@/lib/api";
 
 const typeOptions = [
   { label: "Tous types", value: "" },
@@ -103,17 +104,22 @@ export default function CongesPage() {
   const [statut, setStatut] = useState("");
   const [activeTab, setActiveTab] = useState("toutes");
 
-  function approve(id: string) {
-    setDemandes((prev) =>
-      prev.map((d) => (d.id === id ? { ...d, statut: "approuve" as const } : d))
-    );
+  // Décision enregistrée en base (le salarié est notifié), puis mise à jour locale.
+  async function decide(id: string, decision: "approuve" | "refuse") {
+    const commentaire = decision === "refuse" ? prompt("Motif du refus (facultatif) :") : null;
+    if (commentaire === null && decision === "refuse") return;
+    try {
+      await api(`conges/${id}/decision`, { method: "POST", body: { decision, commentaire } });
+      setDemandes((prev) => prev.map((d) => (d.id === id ? { ...d, statut: decision } : d)));
+      const src = demandesConge.find((d) => d.id === id);
+      if (src) src.statut = decision;
+    } catch (e) {
+      alert(e instanceof ApiError ? e.firstMessage : "Décision impossible");
+    }
   }
 
-  function refuse(id: string) {
-    setDemandes((prev) =>
-      prev.map((d) => (d.id === id ? { ...d, statut: "refuse" as const } : d))
-    );
-  }
+  const approve = (id: string) => decide(id, "approuve");
+  const refuse = (id: string) => decide(id, "refuse");
 
   const enAttente = demandes.filter((d) => d.statut === "en_attente").length;
   const approuves = demandes.filter((d) => d.statut === "approuve").length;

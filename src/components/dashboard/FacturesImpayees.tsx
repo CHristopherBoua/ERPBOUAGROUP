@@ -1,4 +1,4 @@
-import { factures, formatMontant, statutFactureColors, statutFactureLabels } from "@/lib/mock/finance";
+import { factures, formatMontant, statutFactureColors, statutFactureLabels } from "@/lib/data/finance";
 import { AlertCircle } from "lucide-react";
 
 export function FacturesImpayees() {

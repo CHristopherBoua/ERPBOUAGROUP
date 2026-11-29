@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Avatar } from "@/components/ui/Avatar";
 import {
   clients, statutCrmColors, statutCrmLabels, formatMontantCom, type Client,
-} from "@/lib/mock/commercial";
+} from "@/lib/data/commercial";
 import {
   Users, Building2, TrendingUp, Star, MapPin, Phone, Mail,
   ChevronRight, LayoutGrid, List, Plus, Download, UserPlus,

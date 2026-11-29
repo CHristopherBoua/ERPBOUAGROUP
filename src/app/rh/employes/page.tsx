@@ -12,7 +12,7 @@ import {
   statutLabels,
   statutColors,
   type Employe,
-} from "@/lib/mock/employes";
+} from "@/lib/data/employes";
 import {
   Users,
   Plus,
