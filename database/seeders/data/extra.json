@@ -1,0 +1,513 @@
+{
+ "notesFrais": [
+  {
+   "id": "NF001",
+   "employe": {
+    "prenom": "Adjoua",
+    "nom": "KOFFI",
+    "poste": "Commercial Senior"
+   },
+   "date": "2026-09-15",
+   "categorie": "transport",
+   "description": "Déplacement client Yamoussoukro — aller-retour taxi",
+   "montant": 45000,
+   "justificatif": true,
+   "statut": "en_attente",
+   "filiale": "Distribution"
+  },
+  {
+   "id": "NF002",
+   "employe": {
+    "prenom": "Boubacar",
+    "nom": "SIDIBÉ",
+    "poste": "Consultant Stratégie"
+   },
+   "date": "2026-09-14",
+   "categorie": "hebergement",
+   "description": "Hôtel Sofitel Abidjan — mission client 2 nuits",
+   "montant": 380000,
+   "justificatif": true,
+   "statut": "approuve",
+   "filiale": "Stratégie & Influence"
+  },
+  {
+   "id": "NF003",
+   "employe": {
+    "prenom": "Khadija",
+    "nom": "OUATTARA",
+    "poste": "Développeuse Full-Stack"
+   },
+   "date": "2026-09-13",
+   "categorie": "formation",
+   "description": "Conférence Cloud Africa 2026 — inscription + transport",
+   "montant": 245000,
+   "justificatif": true,
+   "statut": "approuve",
+   "filiale": "Technologies & Transformation Digitale"
+  },
+  {
+   "id": "NF004",
+   "employe": {
+    "prenom": "Mamadou",
+    "nom": "COULIBALY",
+    "poste": "Directeur Industrie"
+   },
+   "date": "2026-09-12",
+   "categorie": "repas",
+   "description": "Déjeuner de travail avec délégation partenaire (8 personnes)",
+   "montant": 185000,
+   "justificatif": false,
+   "statut": "rejete",
+   "filiale": "Industrie"
+  },
+  {
+   "id": "NF005",
+   "employe": {
+    "prenom": "Aïssatou",
+    "nom": "DIALLO",
+    "poste": "Responsable Finances"
+   },
+   "date": "2026-09-10",
+   "categorie": "fournitures",
+   "description": "Fournitures de bureau — cartouches imprimantes + ramettes",
+   "montant": 32500,
+   "justificatif": true,
+   "statut": "rembourse",
+   "filiale": "BOUA Group"
+  },
+  {
+   "id": "NF006",
+   "employe": {
+    "prenom": "Yao",
+    "nom": "ASSI",
+    "poste": "Ingénieur Maintenance"
+   },
+   "date": "2026-09-09",
+   "categorie": "transport",
+   "description": "Carburant déplacements chantier industriel Abidjan-Nord",
+   "montant": 78000,
+   "justificatif": true,
+   "statut": "approuve",
+   "filiale": "Industrie"
+  },
+  {
+   "id": "NF007",
+   "employe": {
+    "prenom": "Adjoua",
+    "nom": "KOFFI",
+    "poste": "Commercial Senior"
+   },
+   "date": "2026-09-08",
+   "categorie": "repas",
+   "description": "Déjeuner client SIEEP Industrie (2 couverts)",
+   "montant": 42000,
+   "justificatif": true,
+   "statut": "rembourse",
+   "filiale": "Distribution"
+  },
+  {
+   "id": "NF008",
+   "employe": {
+    "prenom": "Sékou",
+    "nom": "TRAORÉ",
+    "poste": "Chef de Projet Digital"
+   },
+   "date": "2026-09-07",
+   "categorie": "autre",
+   "description": "Licence logiciel Figma annuelle — renouvellement",
+   "montant": 156000,
+   "justificatif": true,
+   "statut": "en_attente",
+   "filiale": "Technologies & Transformation Digitale"
+  }
+ ],
+ "recus": [
+  {
+   "id": "R001",
+   "numero": "REC-2026-0089",
+   "dateEmission": "2026-09-15",
+   "dateReglement": "2026-09-15",
+   "client": "SARL BAMIDELE",
+   "refFacture": "FA-2025-0892",
+   "montantHT": 15677966,
+   "tva": 2822034,
+   "montantTTC": 18500000,
+   "modeReglement": "virement",
+   "reference": "VIR-2026-09-0571",
+   "statut": "valide",
+   "filiale": "Stratégie & Influence",
+   "emetteur": "Adjoua KOFFI"
+  },
+  {
+   "id": "R002",
+   "numero": "REC-2026-0090",
+   "dateEmission": "2026-09-16",
+   "dateReglement": "2026-09-14",
+   "client": "SIEEP INDUSTRIE",
+   "refFacture": "FA-2025-0894",
+   "montantHT": 33898305,
+   "tva": 6101695,
+   "montantTTC": 40000000,
+   "modeReglement": "virement",
+   "reference": "VIR-2026-09-0585",
+   "statut": "valide",
+   "filiale": "Distribution",
+   "emetteur": "Yao ASSI"
+  },
+  {
+   "id": "R003",
+   "numero": "REC-2026-0091",
+   "dateEmission": "2026-09-16",
+   "dateReglement": "2026-09-16",
+   "client": "COTIVOIRE ENERGY",
+   "refFacture": "FA-2025-0895",
+   "montantHT": 6101695,
+   "tva": 1098305,
+   "montantTTC": 7200000,
+   "modeReglement": "cheque",
+   "reference": "CHQ-0023451",
+   "statut": "en_attente",
+   "filiale": "Stratégie & Influence",
+   "emetteur": "Boubacar SIDIBÉ"
+  },
+  {
+   "id": "R004",
+   "numero": "REC-2026-0088",
+   "dateEmission": "2026-09-12",
+   "dateReglement": "2026-09-12",
+   "client": "DIGICORP SA",
+   "refFacture": "FA-2025-0890",
+   "montantHT": 42372881,
+   "tva": 7627119,
+   "montantTTC": 50000000,
+   "modeReglement": "virement",
+   "reference": "VIR-2026-09-0560",
+   "statut": "valide",
+   "filiale": "Technologies & Transformation Digitale",
+   "emetteur": "Khadija OUATTARA"
+  },
+  {
+   "id": "R005",
+   "numero": "REC-2026-0087",
+   "dateEmission": "2026-09-10",
+   "dateReglement": "2026-09-10",
+   "client": "AGRO INVEST CI",
+   "refFacture": "FA-2025-0887",
+   "montantHT": 84745762,
+   "tva": 15254238,
+   "montantTTC": 100000000,
+   "modeReglement": "mobile_money",
+   "reference": "MTN-CI-892341",
+   "statut": "valide",
+   "filiale": "Fintech",
+   "emetteur": "Fatou BAMBA"
+  },
+  {
+   "id": "R006",
+   "numero": "REC-2026-0086",
+   "dateEmission": "2026-09-08",
+   "dateReglement": "2026-09-06",
+   "client": "MTCI — Marchés publics",
+   "refFacture": "FA-2025-0881",
+   "montantHT": 105932203,
+   "tva": 19067797,
+   "montantTTC": 125000000,
+   "modeReglement": "virement",
+   "reference": "VIR-2026-09-0540",
+   "statut": "valide",
+   "filiale": "Industrie",
+   "emetteur": "Mamadou COULIBALY"
+  },
+  {
+   "id": "R007",
+   "numero": "REC-2026-0085",
+   "dateEmission": "2026-09-05",
+   "dateReglement": "2026-09-03",
+   "client": "NOVA CONSULTING",
+   "refFacture": "FA-2025-0876",
+   "montantHT": 12711864,
+   "tva": 2288136,
+   "montantTTC": 15000000,
+   "modeReglement": "especes",
+   "reference": "ESP-0091",
+   "statut": "annule",
+   "filiale": "Stratégie & Influence",
+   "emetteur": "Adjoua KOFFI"
+  },
+  {
+   "id": "R008",
+   "numero": "REC-2026-0084",
+   "dateEmission": "2026-09-03",
+   "dateReglement": "2026-09-03",
+   "client": "PHARMA DISTRIBUTION OUEST",
+   "refFacture": "FA-2025-0873",
+   "montantHT": 59322034,
+   "tva": 10677966,
+   "montantTTC": 70000000,
+   "modeReglement": "cheque",
+   "reference": "CHQ-0023380",
+   "statut": "valide",
+   "filiale": "Distribution",
+   "emetteur": "Yao ASSI"
+  }
+ ],
+ "declarations": [
+  {
+   "id": "D001",
+   "type": "CNPS",
+   "libelle": "Cotisations sociales CNPS",
+   "periode": "Septembre 2026",
+   "echeance": "2026-10-15",
+   "montant": 87420000,
+   "statut": "a_soumettre",
+   "filiale": "BOUA Group"
+  },
+  {
+   "id": "D002",
+   "type": "ITS",
+   "libelle": "Impôt sur les Traitements et Salaires",
+   "periode": "Septembre 2026",
+   "echeance": "2026-10-10",
+   "montant": 64800000,
+   "statut": "a_soumettre",
+   "filiale": "BOUA Group"
+  },
+  {
+   "id": "D003",
+   "type": "TS",
+   "libelle": "Taxe sur les Salaires",
+   "periode": "Septembre 2026",
+   "echeance": "2026-10-10",
+   "montant": 12600000,
+   "statut": "a_soumettre",
+   "filiale": "BOUA Group"
+  },
+  {
+   "id": "D004",
+   "type": "FDFP",
+   "libelle": "Formation professionnelle (FDFP)",
+   "periode": "Septembre 2026",
+   "echeance": "2026-10-15",
+   "montant": 9350000,
+   "statut": "a_soumettre",
+   "filiale": "BOUA Group"
+  },
+  {
+   "id": "D005",
+   "type": "CNPS",
+   "libelle": "Cotisations sociales CNPS",
+   "periode": "Août 2026",
+   "echeance": "2026-09-15",
+   "montant": 85100000,
+   "statut": "validee",
+   "filiale": "BOUA Group",
+   "reference": "CNPS-2026-08-BOUA"
+  },
+  {
+   "id": "D006",
+   "type": "ITS",
+   "libelle": "Impôt sur les Traitements et Salaires",
+   "periode": "Août 2026",
+   "echeance": "2026-09-10",
+   "montant": 62400000,
+   "statut": "validee",
+   "filiale": "BOUA Group",
+   "reference": "ITS-2026-08-BOUA"
+  },
+  {
+   "id": "D007",
+   "type": "TS",
+   "libelle": "Taxe sur les Salaires",
+   "periode": "Août 2026",
+   "echeance": "2026-09-10",
+   "montant": 11200000,
+   "statut": "validee",
+   "filiale": "BOUA Group",
+   "reference": "TS-2026-08-BOUA"
+  },
+  {
+   "id": "D008",
+   "type": "FDFP",
+   "libelle": "Formation professionnelle (FDFP)",
+   "periode": "Juillet 2026",
+   "echeance": "2026-08-15",
+   "montant": 8900000,
+   "statut": "en_retard",
+   "filiale": "Technologies & Digital"
+  }
+ ],
+ "livraisons": [
+  {
+   "id": "L001",
+   "numero": "LIV-2026-0147",
+   "client": "SIEEP INDUSTRIE",
+   "refCommande": "CMD-2026-0892",
+   "dateCommande": "2026-09-10",
+   "datePrevue": "2026-09-18",
+   "destination": "Zone Industrielle de Yopougon",
+   "transporteur": "Translog CI",
+   "statut": "en_cours",
+   "filiale": "Distribution",
+   "articles": [
+    {
+     "designation": "Compresseur industriel 250 bar",
+     "quantite": 2,
+     "unite": "unité"
+    },
+    {
+     "designation": "Tuyaux haute pression Ø50",
+     "quantite": 120,
+     "unite": "ml"
+    }
+   ]
+  },
+  {
+   "id": "L002",
+   "numero": "LIV-2026-0146",
+   "client": "AGRO INVEST CI",
+   "refCommande": "CMD-2026-0887",
+   "dateCommande": "2026-09-05",
+   "datePrevue": "2026-09-12",
+   "dateLivraison": "2026-09-12",
+   "destination": "Entrepôt Abidjan-Port — Bloc C",
+   "transporteur": "BOLLORÉ LOGISTICS",
+   "statut": "livree",
+   "filiale": "Distribution",
+   "articles": [
+    {
+     "designation": "Groupe électrogène 500 kVA",
+     "quantite": 1,
+     "unite": "unité"
+    },
+    {
+     "designation": "Câblage électrique sectionnel",
+     "quantite": 500,
+     "unite": "ml"
+    }
+   ]
+  },
+  {
+   "id": "L003",
+   "numero": "LIV-2026-0148",
+   "client": "COTIVOIRE ENERGY",
+   "refCommande": "CMD-2026-0895",
+   "dateCommande": "2026-09-12",
+   "datePrevue": "2026-09-20",
+   "destination": "Siège social Plateau — Abidjan",
+   "transporteur": "En attente attribution",
+   "statut": "en_attente",
+   "filiale": "Industrie",
+   "articles": [
+    {
+     "designation": "Régulateur de pression gaz",
+     "quantite": 5,
+     "unite": "unité"
+    }
+   ]
+  },
+  {
+   "id": "L004",
+   "numero": "LIV-2026-0145",
+   "client": "DIGICORP SA",
+   "refCommande": "CMD-2026-0879",
+   "dateCommande": "2026-09-01",
+   "datePrevue": "2026-09-08",
+   "destination": "Cocody — Tour CITEC",
+   "transporteur": "DHL Express CI",
+   "statut": "retard",
+   "filiale": "Technologies & Transformation Digitale",
+   "articles": [
+    {
+     "designation": "Serveur rack Dell PowerEdge R750",
+     "quantite": 3,
+     "unite": "unité"
+    },
+    {
+     "designation": "Switch réseau 48 ports",
+     "quantite": 2,
+     "unite": "unité"
+    }
+   ]
+  },
+  {
+   "id": "L005",
+   "numero": "LIV-2026-0144",
+   "client": "MTCI — Marchés publics",
+   "refCommande": "CMD-2026-0875",
+   "dateCommande": "2026-08-28",
+   "datePrevue": "2026-09-05",
+   "dateLivraison": "2026-09-04",
+   "destination": "Ministère des TCI — Plateau",
+   "transporteur": "Translog CI",
+   "statut": "livree",
+   "filiale": "Technologies & Transformation Digitale",
+   "articles": [
+    {
+     "designation": "Onduleurs APC 3000VA",
+     "quantite": 20,
+     "unite": "unité"
+    },
+    {
+     "designation": "Câbles réseau Cat6A 1m",
+     "quantite": 200,
+     "unite": "unité"
+    }
+   ]
+  },
+  {
+   "id": "L006",
+   "numero": "LIV-2026-0143",
+   "client": "PHARMACI DIST.",
+   "refCommande": "CMD-2026-0872",
+   "dateCommande": "2026-08-25",
+   "datePrevue": "2026-09-01",
+   "dateLivraison": "2026-09-02",
+   "destination": "Entrepôt Adjamé — Rue 12",
+   "transporteur": "SDV Panalpina",
+   "statut": "livree",
+   "filiale": "Distribution",
+   "articles": [
+    {
+     "designation": "Rayonnages métalliques 2m",
+     "quantite": 50,
+     "unite": "unité"
+    },
+    {
+     "designation": "Transpalette manuel 2T",
+     "quantite": 4,
+     "unite": "unité"
+    }
+   ]
+  }
+ ],
+ "banques": [
+  {
+   "nom": "SGBCI — Compte principal",
+   "numero": "****4521",
+   "solde": 1842000000,
+   "variation": 2.4,
+   "devise": "FCFA"
+  },
+  {
+   "nom": "BICICI — Opérations",
+   "numero": "****8834",
+   "solde": 950000000,
+   "variation": -1.1,
+   "devise": "FCFA"
+  },
+  {
+   "nom": "Ecobank — Filiales",
+   "numero": "****2290",
+   "solde": 687000000,
+   "variation": 4.8,
+   "devise": "FCFA"
+  },
+  {
+   "nom": "Société Générale — Fintech",
+   "numero": "****6617",
+   "solde": 363000000,
+   "variation": 1.2,
+   "devise": "FCFA"
+  }
+ ]
+}
