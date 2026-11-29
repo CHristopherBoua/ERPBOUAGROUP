@@ -3,7 +3,7 @@
  *   (Les données de l'API sont mises en cache par la page elle-même : src/lib/api.ts.)
  * - Notifications push : affichage même quand l'application est fermée.
  */
-const VERSION = "v2";
+const VERSION = "v3";
 const SHELL_CACHE = `boua-shell-${VERSION}`;
 const SHELL = ["/", "/login", "/self-service", "/dashboard", "/logo-boua.svg"];
 
@@ -26,11 +26,11 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
-  // Seules les ressources de l'application elle-même sont gérées ici (jamais l'API).
-  if (url.origin !== self.location.origin) return;
+  // Seules les ressources de l'application sont gérées ici : jamais l'API (/api), qui a son propre cache.
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
   // Pages : réseau d'abord ; ressources statiques Next : cache d'abord.
-  if (url.pathname.startsWith("/_next/static/")) {
+  if (url.pathname.startsWith("/build/")) {
     event.respondWith(
       caches.match(req).then((hit) => hit || fetch(req).then((res) => {
         const copy = res.clone();
